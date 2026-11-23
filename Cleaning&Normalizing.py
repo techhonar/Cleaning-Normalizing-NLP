@@ -19,12 +19,16 @@
 """
 
 import argparse
+import csv
 import html
+import json
+import os
 import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from functools import partial
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
 # ثابت‌ها
@@ -38,6 +42,10 @@ VALID_MODES = ("general", "sentiment", "topic", "ner")
 
 # نام تگ‌های جایگزین؛ این‌ها نباید به‌عنوان تگ HTML حذف شوند
 PLACEHOLDER_NAMES = ("URL", "EMAIL", "PHONE", "USER", "NUM")
+
+# گزارش شواهد پردازش (Audit & Evidence): کلید (مرحله، قاعده) -> {stage, rule, count, examples}
+AuditLog = Dict[Tuple[str, str], Dict[str, Any]]
+MAX_AUDIT_EXAMPLES = 3  # حداکثر نمونه «قبل --> بعد» برای هر قاعده
 
 # بازه ارقام انگلیسی، فارسی و عربی (داخل کلاس نویسه‌ای regex)
 DIGITS = "0-9۰-۹٠-٩"
@@ -192,12 +200,18 @@ class PersianNLPPipeline:
         self.invisibles_re = re.compile(
             r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\u200e\u200f\u202a-\u202e\u2060\u00ad\ufeff]"
         )
+        # \u0646\u0648\u06cc\u0633\u0647 \u0646\u0627\u0645\u0631\u0626\u06cc \u00ab\u0628\u06cc\u0646 \u062f\u0648 \u062d\u0631\u0641 \u0641\u0627\u0631\u0633\u06cc\u00bb \u0645\u0639\u0645\u0648\u0644\u0627\u064b \u0628\u0647\u200c\u062c\u0627\u06cc \u0646\u06cc\u0645\u200c\u0641\u0627\u0635\u0644\u0647 \u062a\u0627\u06cc\u067e \u0634\u062f\u0647 (\u0646\u0648\u06cc\u0633\u0647\u200e\u0647\u0627\u06cc)\u061b
+        # \u062d\u0630\u0641\u0634 \u062f\u0648 \u0628\u062e\u0634 \u0648\u0627\u0698\u0647 \u0631\u0627 \u0628\u0647 \u0647\u0645 \u0645\u06cc\u200c\u0686\u0633\u0628\u0627\u0646\u062f (\u0646\u0648\u06cc\u0633\u0647\u0647\u0627\u06cc)\u060c \u067e\u0633 \u0628\u0647 \u0646\u06cc\u0645\u200c\u0641\u0627\u0635\u0644\u0647 \u0648\u0627\u0642\u0639\u06cc \u062a\u0628\u062f\u06cc\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f
+        self.fake_zwnj_re = re.compile(
+            rf"(?<={FA_LETTER})[\u200b\u200e\u200f\u2060\u00ad\ufeff]+(?={FA_LETTER})"
+        )
         # لینک: آخرین نویسه نباید علامت نگارشی باشد تا «.» یا «،» پایان جمله جزو لینک حذف نشود
         self.url_re = re.compile(
             r"(?:https?://|www\.)[^\s<>]*[^\s<>.,;:!?؟،؛)\]»\"']"
         )
         # ایمیل: دامنه به‌صورت (.بخش)+ تا نقطه پایان جمله جزو ایمیل نشود
-        self.email_re = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+        # نیم‌فاصله هم جزو توکن حساب می‌شود تا ایمیل چسبیده به واژه نیم‌فاصله‌دار نیمه‌کاره حذف نشود
+        self.email_re = re.compile(rf"[\w.+{ZWNJ}-]+@[\w{ZWNJ}-]+(?:\.[\w{ZWNJ}-]+)+")
         # موبایل ایران: 09xxxxxxxxx ، +989xxxxxxxxx ، 00989xxxxxxxxx با ارقام انگلیسی/فارسی/عربی.
         # (?<![\w+]) به‌جای \b: چون \b قبل از «+» هرگز برقرار نیست (+ حرف کلمه نیست)
         self.phone_re = re.compile(
@@ -206,8 +220,10 @@ class PersianNLPPipeline:
         # منشن: الگو «ایمیل | @نام» است تا در یک پیمایش، ایمیل‌ها (که @ دارند) از منشن جدا شوند.
         # (با lookbehind نتیجه به نویسه‌های قبل از @ وابسته می‌شد که نرمال‌سازی بعداً تغییرشان می‌دهد
         #  و idempotency می‌شکست؛ اینجا ایمیل ناشناس‌نشده، دست‌نخورده می‌ماند)
-        self.mention_re = re.compile(rf"{self.email_re.pattern}|@\w+")
-        self.hashtag_re = re.compile(r"#(\w+)")
+        # نیم‌فاصله جزو نام منشن/هشتگ است (#هوش‌مصنوعی)؛ \w به‌تنهایی کنار نیم‌فاصله می‌ایستاد و «#@علی‌رضا»
+        # در اجرای اول «#رضا» و در اجرای دوم «رضا» می‌شد (نقض idempotency)
+        self.mention_re = re.compile(rf"{self.email_re.pattern}|@(?:\w|{ZWNJ})+")
+        self.hashtag_re = re.compile(rf"#((?:\w|{ZWNJ})+)")
         self.emoji_re = re.compile(
             r"[\U0001F600-\U0001F64F\U0001F300-\U0001F5FF\U0001F680-\U0001F6FF"
             r"\U0001F900-\U0001F9FF\U0001FA70-\U0001FAFF\U0001F1E0-\U0001F1FF"
@@ -250,77 +266,162 @@ class PersianNLPPipeline:
         return html.unescape(m.group())
 
     # =========================================================================
-    # مرحله ۱: پاک‌سازی متن (Text Cleaning)
+    # ثبت شواهد پردازش (Audit & Evidence)
     # =========================================================================
-    def clean(self, text: str) -> str:
-        """حذف نویزهای ساختاری، تگ‌های HTML، لینک‌ها و اطلاعات شخصی"""
+    def _sub(
+        self,
+        audit: Optional[AuditLog],
+        stage: str,
+        rule: str,
+        pattern: "str | re.Pattern[str]",
+        repl: Any,
+        text: str,
+        sensitive: bool = False,
+    ) -> str:
+        """
+        معادل re.sub که اگر audit داده شود، تعداد تغییرها و چند نمونه «قبل --> بعد» در سطح واژه را ثبت می‌کند.
+        sensitive=True (ایمیل، موبایل، منشن): فقط تعداد ثبت می‌شود تا اطلاعات شخصی در گزارش و فایل خروجی نیاید.
+        """
+        regex = re.compile(pattern) if isinstance(pattern, str) else pattern
+        if audit is None:
+            return regex.sub(repl, text)
+
+        count = 0
+        examples: List[List[str]] = []
+
+        def replace(m: "re.Match[str]") -> str:
+            nonlocal count
+            out = m.expand(repl) if isinstance(repl, str) else repl(m)
+            if out != m.group():  # تطبیقی که چیزی را عوض نکند، تغییر حساب نمی‌شود
+                count += 1
+                if not sensitive and len(examples) < MAX_AUDIT_EXAMPLES:
+                    # نمونه در سطح واژه: محدوده تطبیق تا فاصله‌های دو طرف گسترش می‌یابد (کتاب ها --> کتاب‌ها)
+                    start, end = self._word_span(text, m.start(), m.end())
+                    snippet = text[start:end]
+                    examples.append([snippet, regex.sub(repl, snippet)])
+            return out
+
+        text = regex.sub(replace, text)
+        self._record(audit, stage, rule, count, examples)
+        return text
+
+    def _audit_chars(
+        self, audit: Optional[AuditLog], stage: str, rule: str, text: str, convert: Callable[[str], str]
+    ) -> None:
+        """ثبت شواهد تبدیل‌های نویسه‌به‌نویسه (NFKC و جدول نگاشت): تعداد و پرتکرارترین نگاشت‌ها"""
+        if audit is None:
+            return
+        changed = Counter(ch for ch in text if convert(ch) != ch)
+        examples = [[ch, convert(ch)] for ch, _ in changed.most_common(MAX_AUDIT_EXAMPLES)]
+        self._record(audit, stage, rule, sum(changed.values()), examples)
+
+    @staticmethod
+    def _record(audit: AuditLog, stage: str, rule: str, count: int, examples: List[List[str]]) -> None:
+        """افزودن به گزارش؛ یک قاعده که چند بار اجرا شود (مثل حلقه Entity) یک ردیف می‌ماند"""
+        if not count:
+            return
+        entry = audit.setdefault(
+            (stage, rule), {"stage": stage, "rule": rule, "count": 0, "examples": []}
+        )
+        entry["count"] += count
+        for example in examples:
+            if example not in entry["examples"] and len(entry["examples"]) < MAX_AUDIT_EXAMPLES:
+                entry["examples"].append(example)
+
+    @staticmethod
+    def _word_span(text: str, start: int, end: int, limit: int = 25) -> Tuple[int, int]:
+        """گسترش محدوده [start, end) تا نزدیک‌ترین فاصله در دو طرف (حداکثر limit نویسه)"""
+        left = start
+        while left > 0 and start - left < limit and not text[left - 1].isspace():
+            left -= 1
+        right = end
+        while right < len(text) and right - end < limit and not text[right].isspace():
+            right += 1
+        return left, right
+
+    # =========================================================================
+    # مرحله ۲: پاک‌سازی متن (Text Cleaning)
+    # =========================================================================
+    def clean(self, text: str, audit: Optional[AuditLog] = None) -> str:
+        """حذف نویزهای ساختاری، تگ‌های HTML، لینک‌ها و اطلاعات شخصی (audit: ثبت شواهد هر قاعده)"""
+        sub = partial(self._sub, audit, "cleaning")
         # تبدیل Entityهای HTML مانند &nbsp; به کاراکتر واقعی (قبل از حذف تگ‌ها تا &lt;b&gt; هم
         # مثل <b> رفتار شود). تا پایدار شدن تکرار می‌شود تا متن دوبار-کدشده (&amp;lt;) هم باز شود.
         # فقط Entityهای دارای «;» باز می‌شوند؛ html.unescape خودش «&amp» بدون ; را هم باز می‌کند و
         # بعد از نرمال‌سازی (مثلاً «&amp3» ← «&amp۳») دوباره Entity ساخته می‌شد.
-        while (unescaped := self.entity_re.sub(self._unescape_match, text)) != text:
+        while (unescaped := sub("Entity های HTML", self.entity_re, self._unescape_match, text)) != text:
             text = unescaped
         # حذف تگ‌های HTML (تگ‌های جایگزین <URL>، <NUM> و ... دست‌نخورده می‌مانند)
-        text = self.html_tag_re.sub(" ", text)
-        # حذف کاراکترهای نامرئی مخرب
-        text = self.invisibles_re.sub("", text)
+        text = sub("تگ HTML", self.html_tag_re, " ", text)
+        # نویسه نامرئی بین دو حرف فارسی -> نیم‌فاصله؛ بقیه کاراکترهای نامرئی مخرب حذف می‌شوند
+        text = sub("نویسه نامرئی --> نیم‌فاصله", self.fake_zwnj_re, ZWNJ, text)
+        text = sub("نویسه نامرئی", self.invisibles_re, "", text)
         # حذف اعراب و کشیده «پیش از» الگوهای PII: وگرنه «۰۹۱۲۳۴۵۶۷۸۹ـ» (کشیده بعد از شماره)
         # مرز شماره را می‌شکست و فقط در اجرای دوم تشخیص داده می‌شد (نقض idempotency)
-        text = self.diacritics_re.sub("", text)
+        text = sub("اعراب و کشیده", self.diacritics_re, "", text)
 
         # جایگزینی لینک، ایمیل، شماره تماس و منشن (قبل از اعداد تا ساختارشان نشکند)
         # keep=True: به‌جای حذف، تگ جایگزین می‌گذاریم تا ساختار جمله حفظ شود
         keep = self.config.use_placeholders
-        text = self.url_re.sub(" <URL> " if keep else " ", text)
+        text = sub("لینک (URL)", self.url_re, " <URL> " if keep else " ", text)
 
         # اطلاعات شخصی فقط وقتی ناشناس می‌شوند که کاربر خواسته باشد
         if self.config.anonymize_pii:
-            text = self.email_re.sub(" <EMAIL> " if keep else " ", text)
-            text = self.phone_re.sub(" <PHONE> " if keep else " ", text)
+            text = sub("ایمیل (PII)", self.email_re, " <EMAIL> " if keep else " ", text, sensitive=True)
+            text = sub("شماره موبایل (PII)", self.phone_re, " <PHONE> " if keep else " ", text, sensitive=True)
 
         # منشن‌ها (@نام) را جایگزین کن؛ ایمیل‌هایی که ناشناس نشده‌اند (anonymize_pii=False) سالم می‌مانند
         user_repl = " <USER> " if keep else " "
-        text = self.mention_re.sub(
-            lambda m: user_repl if m.group().startswith("@") else m.group(), text
+        text = sub(
+            "منشن (@)",
+            self.mention_re,
+            lambda m: user_repl if m.group().startswith("@") else m.group(),
+            text,
+            sensitive=True,
         )
 
         # حذف علامت # از هشتگ و تبدیل زیرخط (_) به فاصله
-        text = self.hashtag_re.sub(lambda m: m.group(1).replace("_", " "), text)
+        text = sub("هشتگ (#)", self.hashtag_re, lambda m: m.group(1).replace("_", " "), text)
 
         # در طبقه‌بندی موضوعی ایموجی‌ها حذف می‌شوند (در سایر حالت‌ها حامل احساس/معنا هستند)
         if self.config.task_mode == "topic":
-            text = self.emoji_re.sub(" ", text)
+            text = sub("ایموجی", self.emoji_re, " ", text)
 
         return text
 
     # =========================================================================
-    # مرحله ۲: نرمال‌سازی متن (Text Normalization)
+    # مرحله ۳: نرمال‌سازی متن (Text Normalization)
     # =========================================================================
-    def normalize(self, text: str) -> str:
-        """نرمال‌سازی چهارسطحی: نویسه، قالب، واژه و فاصله/نیم‌فاصله"""
+    def normalize(self, text: str, audit: Optional[AuditLog] = None) -> str:
+        """نرمال‌سازی چهارسطحی: نویسه، قالب، واژه و فاصله/نیم‌فاصله (audit: ثبت شواهد هر قاعده)"""
         # در حالت topic علائم نگارشی هم حذف می‌شوند
-        return self._normalize(text, strip_punct=self.config.task_mode == "topic")
+        return self._normalize(text, strip_punct=self.config.task_mode == "topic", audit=audit)
 
-    def _normalize(self, text: str, strip_punct: bool) -> str:
+    def _normalize(self, text: str, strip_punct: bool, audit: Optional[AuditLog] = None) -> str:
         """
         پیاده‌سازی اصلی نرمال‌سازی.
         strip_punct جدا شده تا process() بتواند جمله‌بندی را روی نسخه «با علائم» انجام دهد؛
         وگرنه در حالت topic هیچ نشانه پایان جمله‌ای نمی‌ماند و کل متن یک جمله می‌شد.
         """
         mode = self.config.task_mode
+        sub = partial(self._sub, audit, "normalization")
 
         # ۱. سطح نویسه: استاندارد NFKC یونیکد + نگاشت ک/ی و ارقام + حذف اعراب و کشیده
         # (توجه: NFKC نویسه «…» را به «...» تبدیل می‌کند؛ پایین‌تر دوباره «…» می‌شود)
-        text = unicodedata.normalize("NFKC", text)
-        text = text.translate(self.translation_table)
-        text = self.diacritics_re.sub("", text)
+        nfkc = partial(unicodedata.normalize, "NFKC")
+        self._audit_chars(audit, "normalization", "یونیکد NFKC", text, nfkc)
+        text = nfkc(text)
+        to_persian = lambda s: s.translate(self.translation_table)  # noqa: E731
+        self._audit_chars(audit, "normalization", "حروف عربی، ارقام و علائم", text, to_persian)
+        text = to_persian(text)
+        text = sub("اعراب و کشیده", self.diacritics_re, "", text)
 
         # ۲. سطح قالب: جایگزینی اعداد با <NUM> (مگر در تسک NER که تاریخ و عدد مهم است)
         if mode != "ner":
             if self.config.use_placeholders:
-                text = self.number_re.sub("<NUM>", text)
+                text = sub("عدد --> <NUM>", self.number_re, "<NUM>", text)
             elif mode == "topic":
-                text = self.number_re.sub(" ", text)
+                text = sub("حذف عدد", self.number_re, " ", text)
 
         # ۳. سطح واژه: کاهش تکرار حروف
         # کاهش تکرار روی «همه نویسه‌ها» ممنوع است: «...» به «.» تبدیل می‌شد
@@ -328,47 +429,50 @@ class PersianNLPPipeline:
         # کاهش تکرار فقط برای «حروف» (نه ارقام و علائم): سلاااام -> سلام
         # در sentiment به دو تا کاهش می‌یابد تا تاکید حفظ شود: سلاااام -> سلاام
         keep_count = 2 if mode == "sentiment" else 1
-        text = re.sub(rf"({LETTER})\1{{2,}}", r"\1" * keep_count, text)
+        text = sub("تکرار حروف", rf"({LETTER})\1{{2,}}", r"\1" * keep_count, text)
 
         # حالت topic: علائم نگارشی «پیش از» اتصال نیم‌فاصله حذف می‌شوند.
         # اگر آخر کار حذف شوند، «سلام ... تر» پس از حذف «...» به «سلام تر» می‌رسد که قاعده پسوند
         # فقط در اجرای دوم آن را «سلام‌تر» می‌کند (نقض idempotency).
         if strip_punct:
-            text = self.topic_punct_re.sub(" ", text)
+            text = sub("حذف علائم نگارشی", self.topic_punct_re, " ", text)
 
         # ۴. سطح فاصله و نیم‌فاصله (ZWNJ)
-        text = re.sub(rf"{ZWNJ}{{2,}}", ZWNJ, text)  # چند نیم‌فاصله -> یکی
-        text = re.sub(rf"\s*{ZWNJ}\s*", ZWNJ, text)  # فاصله اطراف نیم‌فاصله حذف شود
+        text = sub("نیم‌فاصله تکراری", rf"{ZWNJ}{{2,}}", ZWNJ, text)  # چند نیم‌فاصله -> یکی
+        text = sub("فاصله کنار نیم‌فاصله", rf"\s*{ZWNJ}\s*", ZWNJ, text)  # فاصله اطراف نیم‌فاصله حذف شود
 
         # اتصال پیشوندهای فعلی «می» و «نمی» با نیم‌فاصله (می رود -> می‌رود)
         # فقط وقتی کلمه بعدی با حرف فارسی شروع شود؛ پس «می .» یا «می <NUM>» نیم‌فاصله نمی‌گیرد
-        text = re.sub(
-            rf"\b(ن?می)\s+(?!که\b|را\b|هم\b|و\b)(?={FA_LETTER})", r"\1" + ZWNJ, text
+        text = sub(
+            "پیشوند می/نمی + نیم‌فاصله",
+            rf"\b(ن?می)\s+(?!که\b|را\b|هم\b|و\b)(?={FA_LETTER})",
+            r"\1" + ZWNJ,
+            text,
         )
 
         # اتصال پسوندهای جمع، صفت برتر و ضمایر ملکی با نیم‌فاصله (کتاب ها -> کتاب‌ها)
         suffixes = r"(ها|های|هایی|تر|ترین|ام|ات|اش|مان|تان|شان)"
-        text = re.sub(rf"(?<={FA_LETTER})\s+{suffixes}\b", ZWNJ + r"\1", text)
+        text = sub("پسوند + نیم‌فاصله", rf"(?<={FA_LETTER})\s+{suffixes}\b", ZWNJ + r"\1", text)
 
         # نیم‌فاصله فقط بین دو حرف معنا دارد؛ در ابتدا/انتهای واژه یا کنار علامت نگارشی حذف می‌شود
-        text = re.sub(rf"(?<!{LETTER}){ZWNJ}|{ZWNJ}(?!{LETTER})", "", text)
+        text = sub("نیم‌فاصله بی‌جا", rf"(?<!{LETTER}){ZWNJ}|{ZWNJ}(?!{LETTER})", "", text)
 
         # تنظیم فاصله استاندارد اطراف علائم نگارشی
-        text = re.sub(r"\s+([،؛؟!.…»)\]])", r"\1", text)  # فاصله قبل از علامت حذف شود
+        text = sub("فاصله قبل از علامت", r"\s+([،؛؟!.…»)\]])", r"\1", text)  # فاصله قبل از علامت حذف شود
         # کاهش علائم تکراری؛ باید «بعد» از خط قبل باشد چون حذف فاصله، علائم را کنار هم می‌آورد
         # («؟ ؟» -> «؟؟» یا «... ...» -> «......»). اگر زودتر اجرا شود، اجرای دوم نتیجه را عوض می‌کرد.
-        text = re.sub(r"\.{3,}", "…", text)  # ... -> …
-        text = re.sub(r"…{2,}", "…", text)
-        text = re.sub(r"([!؟؛،])\1+", r"\1", text)  # !!!! -> !
-        text = re.sub(r"([«(\[])\s+", r"\1", text)  # فاصله بعد از پرانتز/گیومه باز حذف شود
+        text = sub("سه‌نقطه --> …", r"\.{3,}", "…", text)  # ... -> …
+        text = sub("سه‌نقطه تکراری", r"…{2,}", "…", text)
+        text = sub("علامت تکراری", r"([!؟؛،])\1+", r"\1", text)  # !!!! -> !
+        text = sub("فاصله بعد از پرانتز/گیومه", r"([«(\[])\s+", r"\1", text)  # فاصله بعد از پرانتز/گیومه باز حذف شود
         # بعد از «، ؛ ؟ !» فاصله بگذار (مگر قبل از علامت دیگر؛ وگرنه «؟!» به «؟ !» تبدیل می‌شد)
-        text = re.sub(r"([،؛؟!])(?=[^\s»)\]،؛؟!.…])", r"\1 ", text)
+        text = sub("فاصله بعد از علامت", r"([،؛؟!])(?=[^\s»)\]،؛؟!.…])", r"\1 ", text)
 
         # فاصله‌های تکراری را یکی کن و دو سر متن را بتراش
-        return re.sub(r"\s+", " ", text).strip()
+        return sub("فاصله تکراری / خط جدید", r"\s+", " ", text).strip()
 
     # =========================================================================
-    # مرحله ۳: توکنایزیشن (Tokenization - سطح جمله و سطح واژه)
+    # مرحله ۴: توکنایزیشن (Tokenization - سطح جمله و سطح واژه)
     # =========================================================================
     def tokenize_sentences(self, text: str) -> List[str]:
         """جمله‌بندی (Sentence Tokenization) با حفظ علائم پایانی و اعداد اعشاری"""
@@ -398,13 +502,17 @@ class PersianNLPPipeline:
         خروجی: (توکن‌های باقی‌مانده، توکن‌های حذف‌شده)
         در حالت sentiment علائم نگارشی («!»، «؟») حامل احساس‌اند و حذف نمی‌شوند.
         """
-        drop_punct = self.config.task_mode != "sentiment"
         kept: List[str] = []
         removed: List[str] = []
         for token in tokens:
-            drop = token in self.stopwords or (drop_punct and self._is_punctuation(token))
-            (removed if drop else kept).append(token)
+            (removed if self._is_removable(token) else kept).append(token)
         return kept, removed
+
+    def _is_removable(self, token: str) -> bool:
+        """ایست‌واژه است، یا (جز در sentiment) فقط از علائم نگارشی تشکیل شده"""
+        if token in self.stopwords:
+            return True
+        return self.config.task_mode != "sentiment" and self._is_punctuation(token)
 
     @staticmethod
     def _is_punctuation(token: str) -> bool:
@@ -511,8 +619,10 @@ class PersianNLPPipeline:
     # =========================================================================
     def process(self, raw_text: str) -> Dict[str, Any]:
         """اجرای ترتیبی پاک‌سازی -> نرمال‌سازی -> توکنایزیشن -> حذف ایست‌واژه -> ریشه‌یابی/بن‌واژه‌یابی"""
-        cleaned = self.clean(raw_text)
-        normalized = self.normalize(cleaned)
+        # شواهد فقط برای همین اجرای اصلی ثبت می‌شوند (نه جمله‌بندی یا تست idempotency پایین‌تر)
+        audit: AuditLog = {}
+        cleaned = self.clean(raw_text, audit)
+        normalized = self.normalize(cleaned, audit)
 
         # جمله‌بندی روی نسخه‌ای که علائم نگارشی دارد انجام می‌شود (در topic، normalized علامت ندارد)
         with_punct = self._normalize(cleaned, strip_punct=False)
@@ -526,18 +636,27 @@ class PersianNLPPipeline:
             for s in sentences
         ]
 
-        # مراحل ۵ و ۶؛ در NER اجرا نمی‌شوند: واژه‌های نقشی («در تهران») و شکل اصلی نام‌ها لازم‌اند
-        if self.config.task_mode == "ner":
-            content_tokens, removed_tokens = list(word_tokens), []
-            stems = lemmas = list(word_tokens)
-        else:
-            content_tokens, removed_tokens = self.remove_stopwords(word_tokens)
-            stems = [self.stem(t) for t in content_tokens]
-            lemmas = [self.lemmatize(t) for t in content_tokens]
+        # مراحل ۵ و ۶ برای هر توکن (یک ردیف در جدول خروجی CSV)؛
+        # در NER اجرا نمی‌شوند: واژه‌های نقشی («در تهران») و شکل اصلی نام‌ها لازم‌اند
+        skip = self.config.task_mode == "ner"
+        token_table: List[Dict[str, Any]] = []
+        for position, token in enumerate(word_tokens, 1):
+            removed = not skip and self._is_removable(token)
+            row = {"position": position, "token": token, "removed": removed, "stem": None, "lemma": None}
+            if not removed:
+                row["stem"] = token if skip else self.stem(token)
+                row["lemma"] = token if skip else self.lemmatize(token)
+            token_table.append(row)
+        kept_rows = [row for row in token_table if not row["removed"]]
+        content_tokens = [row["token"] for row in kept_rows]
+        removed_tokens = [row["token"] for row in token_table if row["removed"]]
+        stems = [row["stem"] for row in kept_rows]
+        lemmas = [row["lemma"] for row in kept_rows]
 
         # محاسبه آمار واژگان (Token vs Type/Vocabulary Size)
         raw_tokens = raw_text.split()
         return {
+            "mode": self.config.task_mode,
             "raw_text": raw_text,
             "cleaned_text": cleaned,
             "normalized_text": normalized,
@@ -548,6 +667,8 @@ class PersianNLPPipeline:
             "removed_stopwords": removed_tokens,
             "stems": stems,
             "lemmas": lemmas,
+            "token_table": token_table,
+            "audit": list(audit.values()),
             "stats": {
                 "raw_token_count": len(raw_tokens),
                 "raw_vocab_size": len(set(raw_tokens)),
@@ -567,8 +688,8 @@ class PersianNLPPipeline:
         }
 
 
-def print_pipeline_output(result: Dict[str, Any], mode: str) -> None:
-    """نمایش خروجی مرحله‌به‌مرحله در ترمینال برای ارائه کلاسی"""
+def print_pipeline_output(result: Dict[str, Any], mode: str, show_audit: bool = False) -> None:
+    """نمایش خروجی مرحله‌به‌مرحله در ترمینال برای ارائه کلاسی (show_audit: جزئیات و شواهد هر قاعده)"""
     # کدهای رنگ ANSI برای رنگی کردن عنوان بخش‌ها در ترمینال
     BOLD, CYAN, GREEN, YELLOW, MAGENTA, RESET = (
         "\033[1m",
@@ -589,10 +710,14 @@ def print_pipeline_output(result: Dict[str, Any], mode: str) -> None:
     # مرحله ۲: پاک‌سازی (فاصله‌های اضافه کنار تگ‌های جایگزین فقط برای نمایش یکی می‌شوند)
     print(f"\n{BOLD}{GREEN}=== ۲. پاک‌سازی (Cleaning) ==={RESET}")
     print(" ".join(result["cleaned_text"].split()))
+    if show_audit:
+        _print_audit(result["audit"], "cleaning")
 
     # مرحله ۳: نرمال‌سازی
     print(f"\n{BOLD}{GREEN}=== ۳. نرمال‌سازی (Normalization - Mode: {mode}) ==={RESET}")
     print(result["normalized_text"])
+    if show_audit:
+        _print_audit(result["audit"], "normalization")
 
     # مرحله ۴: جمله‌ها و واژه‌ها
     print(
@@ -648,6 +773,57 @@ def _join_tokens(tokens: List[str]) -> str:
     return "[ " + " | ".join(tokens) + " ]"
 
 
+def _print_audit(audit: List[Dict[str, Any]], stage: str) -> None:
+    """چاپ شواهد یک مرحله: هر قاعده‌ای که اجرا شد، تعداد تغییرها و نمونه‌های «قبل --> بعد»"""
+    entries = [e for e in audit if e["stage"] == stage]
+    print("  شواهد پردازش (Audit & Evidence):")
+    if not entries:
+        print("    (هیچ قاعده‌ای متن را تغییر نداد)")
+    for entry in entries:
+        if entry["examples"]:
+            samples = "   ".join(f"{_visible(b)} --> {_visible(a)}" for b, a in entry["examples"])
+        else:
+            samples = "(نمونه برای حفظ حریم خصوصی نمایش داده نمی‌شود)"
+        print(f"    • {entry['rule']} ({entry['count']}): {samples}")
+
+
+def _visible(text: str, limit: int = 40) -> str:
+    """نمایش‌پذیر کردن نمونه: نویسه‌های نامرئی به‌صورت <U+200E>، فاصله خالی ␣ و خط جدید ⏎ (نیم‌فاصله نمایش داده می‌شود)"""
+    stripped = text.strip(" ")
+    if not stripped:  # نمونه‌ای که فقط فاصله است
+        return "␣" * min(len(text), 3)
+    out = []
+    for ch in stripped:
+        if ch == "\n":
+            out.append("⏎")
+        elif ch != ZWNJ and unicodedata.category(ch) in ("Cf", "Cc"):
+            out.append(f"<U+{ord(ch):04X}>")
+        else:
+            out.append(ch)
+    shown = "".join(out)
+    return shown if len(shown) <= limit else shown[:limit] + "…"
+
+
+def export_result(result: Dict[str, Any], path: str) -> None:
+    """
+    ذخیره خروجی در فایل؛ قالب از پسوند تعیین می‌شود:
+      .json : همه مراحل، آمار، جدول توکن‌ها و شواهد پردازش
+      .csv  : جدول توکن‌ها (هر توکن: حذف در مرحله ۵؟، ریشه، بن‌واژه) برای بررسی در اکسل
+    """
+    extension = os.path.splitext(path)[1].lower()
+    if extension == ".json":
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+    elif extension == ".csv":
+        # utf-8-sig (با BOM): بدون آن اکسل حروف فارسی را به‌هم‌ریخته نشان می‌دهد
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["position", "token", "removed", "stem", "lemma"])
+            writer.writeheader()
+            writer.writerows(result["token_table"])
+    else:
+        raise ValueError(f"پسوند فایل خروجی باید .json یا .csv باشد، نه {extension!r}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Persian NLP Pipeline: Cleaning, Normalization, Tokenization, Stopwords Removal & Stemming/Lemmatization"
@@ -661,7 +837,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--text", type=str, help="متن دلخواه برای پردازش از طریق خط فرمان"
     )
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="نمایش جزئیات پردازش: هر قاعده پاک‌سازی/نرمال‌سازی چند بار و کجا اجرا شد (Audit & Evidence)",
+    )
+    parser.add_argument(
+        "--export",
+        metavar="FILE",
+        help="ذخیره خروجی در فایل .json (همه مراحل و شواهد) یا .csv (جدول توکن‌ها)",
+    )
     args = parser.parse_args()
+    # پسوند پیش از پردازش بررسی می‌شود تا خطا زود اعلام شود
+    if args.export and os.path.splitext(args.export)[1].lower() not in (".json", ".csv"):
+        parser.error("--export: پسوند فایل باید .json یا .csv باشد")
 
     # ساخت کانفیگ و پایپ‌لاین بر اساس حالت انتخاب‌شده
     config = PipelineConfig(task_mode=args.mode)
@@ -680,4 +869,7 @@ if __name__ == "__main__":
     )
 
     output = pipeline.process(sample_text)
-    print_pipeline_output(output, args.mode)
+    print_pipeline_output(output, args.mode, show_audit=args.audit)
+    if args.export:
+        export_result(output, args.export)
+        print(f"✅ خروجی در «{args.export}» ذخیره شد\n")

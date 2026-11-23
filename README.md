@@ -21,7 +21,7 @@
 
 ]()
 
-A zero-dependency, modular Python preprocessor for Persian text that runs the six classic preprocessing stages: raw text, cleaning, four-level normalization, sentence/word tokenization, stopword removal, and stemming/lemmatization. It resolves common Persian script problems, including Arabic-Persian character unification, invisible directional characters, Zero-Width Non-Joiners (ZWNJ / نیم‌فاصله), repeated-character compression, and PII anonymization.
+A zero-dependency, modular Python preprocessor for Persian text that runs the six classic preprocessing stages: raw text, cleaning, four-level normalization, sentence/word tokenization, stopword removal, and stemming/lemmatization. It resolves common Persian script problems, including Arabic-Persian character unification, invisible directional characters, Zero-Width Non-Joiners (ZWNJ / نیم‌فاصله), repeated-character compression, and PII anonymization. It can also show the evidence for every rule it applies (`--audit`) and export the results to JSON or CSV (`--export`).
 
 ---
 
@@ -222,12 +222,24 @@ python "Cleaning&Normalizing.py" --mode ner
 python "Cleaning&Normalizing.py" --text "سلام، كِتاب ها در https://site.ir با قیمت 12000 تومان موجود است."
 ```
 
-#### 4. Pulling Upstream Changes
+#### 4. Processing Details (Audit & Evidence) and Export
+```bash
+# Show which cleaning/normalization rules fired, how often, and before → after examples
+python "Cleaning&Normalizing.py" --audit
+
+# Save everything (all stages, stats, token table, audit) as JSON
+python "Cleaning&Normalizing.py" --export result.json
+
+# Save the token table (token, removed in stage 5, stem, lemma) as CSV; opens correctly in Excel
+python "Cleaning&Normalizing.py" --mode sentiment --export tokens.csv
+```
+
+#### 5. Pulling Upstream Changes
 ```bash
 git pull origin main
 ```
 
-#### 5. Deactivation
+#### 6. Deactivation
 ```bash
 deactivate
 ```
@@ -240,6 +252,8 @@ deactivate
 | :--- | :--- | :--- | :--- | :--- |
 | `--mode` | `str` | `general`, `sentiment`, `topic`, `ner` | `general` | Downstream task-dependent processing strategy. |
 | `--text` | `str` | *Any string* | Built-in sample | Custom Persian text to process. |
+| `--audit` | `flag` | — | off | Prints the Audit & Evidence block under stages 2 and 3: every rule that changed the text, its count, and up to 3 before → after examples. |
+| `--export` | `str` | `*.json`, `*.csv` | — | Saves the result. JSON: every stage, stats, token table, and audit. CSV: one row per token (`position`, `token`, `removed`, `stem`, `lemma`), UTF-8 with BOM for Excel. |
 | `-h`, `--help`| `flag`| — | — | Displays the help message. |
 
 ---
@@ -273,16 +287,22 @@ print(result["content_tokens"])    # tokens after stopword removal
 print(result["removed_stopwords"]) # removed stopwords and punctuation
 print(result["stems"])             # stage 6: stems
 print(result["lemmas"])            # stage 6: lemmas (final output)
+print(result["token_table"])       # one dict per token: position, token, removed, stem, lemma
+print(result["audit"])             # rules fired in stages 2-3: stage, rule, count, examples
 print(result["stats"])             # per-stage token/type counts, is_idempotent, ...
+
+cn.export_result(result, "result.json")  # or "tokens.csv"
 ```
 
 The stages can also be called one at a time: `remove_stopwords(tokens)` returns `(kept, removed)`, and `stem(token)` and `lemmatize(token)` work on a single token.
+
+> **Privacy:** the audit records only counts for emails, phone numbers and mentions, never the values. The JSON export still contains `raw_text`, the original input.
 
 ---
 
 ## Verification & Statistical Quality Metrics
 
-Every run prints all six stages and a per-stage statistics block. Real output of the default `general` mode on the built-in sample (long token lists shortened with `…`):
+Every run prints all six stages and a per-stage statistics block. `--audit` adds the evidence lines under stages 2 and 3. Real output of `python "Cleaning&Normalizing.py" --audit` (default `general` mode, long token lists shortened with `…`):
 
 ```text
 === ۱. متن خام ورودی (Raw Text) ===
@@ -290,10 +310,30 @@ Every run prints all six stages and a per-stage statistics block. Real output of
 این يك متن آزمايشي در حوزه #پردازش_زبان_طبیعی است. من امروز به دانِشگاه مي‌روم و كِتاب ها را مطالعه می کنم! کلمه كِتاب با کتاب یا کتاب ها پس از نرمال سازی یکدست می‌شوند... نرخ رشد مدل ۳.۱۴ درصد گزارش شده است. برای ارتباط با @ali_ai به https://example.com/nlp?id=12 یا ایمیل info@uni.ac.ir پیام دهید یا با شماره 09123456789 تماس بگیرید. كشششـــــيده نویسی و نویسه‎های نامرئی​ نیز برطرف شوند.
 
 === ۲. پاک‌سازی (Cleaning) ===
-سلاااام به همگیییی 😍!! حال شما چطوره ? این يك متن آزمايشي در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه مي‌روم و كتاب ها را مطالعه می کنم! کلمه كتاب با کتاب یا کتاب ها پس از نرمال سازی یکدست می‌شوند... نرخ رشد مدل ۳.۱۴ درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. كشششيده نویسی و نویسههای نامرئی نیز برطرف شوند.
+سلاااام به همگیییی 😍!! حال شما چطوره ? این يك متن آزمايشي در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه مي‌روم و كتاب ها را مطالعه می کنم! کلمه كتاب با کتاب یا کتاب ها پس از نرمال سازی یکدست می‌شوند... نرخ رشد مدل ۳.۱۴ درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. كشششيده نویسی و نویسه‌های نامرئی نیز برطرف شوند.
+  شواهد پردازش (Audit & Evidence):
+    • تگ HTML (2): <p>سلاااام --> سلاااام   </p> --> ␣
+    • نویسه نامرئی --> نیم‌فاصله (1): نویسه<U+200E>های --> نویسه‌های
+    • نویسه نامرئی (1): نامرئی<U+200B> --> نامرئی
+    • اعراب و کشیده (8): دانِشگاه --> دانشگاه   كِتاب --> كتاب
+    • لینک (URL) (1): https://example.com/nlp?id=12 --> <URL>
+    • ایمیل (PII) (1): (نمونه برای حفظ حریم خصوصی نمایش داده نمی‌شود)
+    • شماره موبایل (PII) (1): (نمونه برای حفظ حریم خصوصی نمایش داده نمی‌شود)
+    • منشن (@) (1): (نمونه برای حفظ حریم خصوصی نمایش داده نمی‌شود)
+    • هشتگ (#) (1): #پردازش_زبان_طبیعی --> پردازش زبان طبیعی
 
 === ۳. نرمال‌سازی (Normalization - Mode: general) ===
-سلام به همگی 😍! حال شما چطوره؟ این یک متن آزمایشی در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم! کلمه کتاب با کتاب یا کتاب‌ها پس از نرمال سازی یکدست می‌شوند… نرخ رشد مدل <NUM> درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. کشیده نویسی و نویسههای نامرئی نیز برطرف شوند.
+سلام به همگی 😍! حال شما چطوره؟ این یک متن آزمایشی در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم! کلمه کتاب با کتاب یا کتاب‌ها پس از نرمال سازی یکدست می‌شوند… نرخ رشد مدل <NUM> درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. کشیده نویسی و نویسه‌های نامرئی نیز برطرف شوند.
+  شواهد پردازش (Audit & Evidence):
+    • حروف عربی، ارقام و علائم (10): ي --> ی   ك --> ک   ? --> ؟
+    • عدد --> <NUM> (1): ۳.۱۴ --> <NUM>
+    • تکرار حروف (3): سلاااام --> سلام   همگیییی --> همگی   کشششیده --> کشیده
+    • پیشوند می/نمی + نیم‌فاصله (1): می کنم! --> می‌کنم!
+    • پسوند + نیم‌فاصله (2): کتاب ها --> کتاب‌ها
+    • فاصله قبل از علامت (1): چطوره ؟ --> چطوره؟
+    • سه‌نقطه --> … (1): می‌شوند... --> می‌شوند…
+    • علامت تکراری (1): 😍!! --> 😍!
+    • فاصله تکراری / خط جدید (9): چطوره؟  ⏎این --> چطوره؟ این   با  <USER> --> با <USER>   <USER>  به --> <USER> به
 
 === ۴. توکنایزیشن (Tokenization: 8 جمله، 80 توکن) ===
   [جمله 1] سلام به همگی 😍!
@@ -303,7 +343,7 @@ Every run prints all six stages and a per-stage statistics block. Real output of
   [جمله 5] کلمه کتاب با کتاب یا کتاب‌ها پس از نرمال سازی یکدست می‌شوند…
   [جمله 6] نرخ رشد مدل <NUM> درصد گزارش شده است.
   [جمله 7] برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید.
-  [جمله 8] کشیده نویسی و نویسههای نامرئی نیز برطرف شوند.
+  [جمله 8] کشیده نویسی و نویسه‌های نامرئی نیز برطرف شوند.
   توکن‌ها: [ سلام | به | همگی | 😍 | ! | حال | شما | چطوره | ؟ | این | یک | متن | … ]
 
 === ۵. حذف ایست‌واژه‌ها (Stopwords Removal: 80 --> 45 توکن) ===
@@ -318,7 +358,7 @@ Every run prints all six stages and a per-stage statistics block. Real output of
     دهید  -->  دهید | دادن
     بگیرید  -->  بگیرید | گرفتن
     کشیده  -->  کشیده | کشیدن
-    نویسههای  -->  نویسه | نویسه
+    نویسه‌های  -->  نویسه | نویسه
   خروجی نهایی (Lemmas): [ سلام | 😍 | حال | چطوره | متن | آزمایشی | حوزه | پردازش | زبان | طبیعی | امروز | دانشگاه | … ]
 
 === آمار هر مرحله (Tokens / Types) و تست کیفیت ===
@@ -349,6 +389,9 @@ Every run prints all six stages and a per-stage statistics block. Real output of
 ## Changelog (Bug Fixes)
 
 * **New: stages 5 and 6.** Stopword removal and stemming/lemmatization, adjusted per mode (`sentiment` keeps negations and punctuation, `ner` skips both stages). Output is now printed stage by stage, with the removed words, a token → stem | lemma mapping, and token/type counts after each stage.
+* **New: Audit & Evidence and export.** `--audit` lists every cleaning/normalization rule that changed the text, with counts and word-level before → after examples (emails, phones and mentions are counted only). `--export` saves JSON (everything) or CSV (token table).
+* **Half-space (ZWNJ):** an invisible character typed between two Persian letters instead of a ZWNJ (`نویسه‎های`) was deleted, which glued the word together (`نویسههای`). It now becomes a real ZWNJ (`نویسه‌های`).
+* **Idempotency (ZWNJ in hashtags, mentions, emails):** these patterns stopped at a ZWNJ, so `#@علی‌رضا` became `#رضا` on the first pass and `رضا` on the second. A ZWNJ is now part of the token, and Persian hashtags like `#هوش‌مصنوعی` stay whole.
 * **Idempotency:** `<NUM>`, `<URL>`, … placeholders were removed as HTML tags on a second pass. HTML tag matching now skips placeholders and no longer treats `۳ < ۵ > ۲` as a tag.
 * **Repeated characters:** compression no longer runs on digits and punctuation. Previously `۱۰۰۰` became `۱۰` and `...` became `.` (so `…` was never produced).
 * **Word tokenizer:** Persian punctuation is no longer glued to words (`خوبه؟` → `خوبه`, `؟`).
