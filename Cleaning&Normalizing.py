@@ -1,23 +1,30 @@
 """
 خط لوله پیش‌پردازش متن فارسی (Persian NLP Pipeline)
-شامل سه مرحله:
-۱. پاک‌سازی (Cleaning): حذف تگ‌های HTML، لینک‌ها، کاراکترهای نامرئی و ناشناس‌سازی اطلاعات شخصی (PII)
-۲. نرمال‌سازی (Normalization): یکدست‌سازی یونیکد (NFKC)، حروف و ارقام، اصلاح نیم‌فاصله و کاهش تکرار حروف
-۳. توکنایزیشن (Tokenization): شکستن متن به جملات (Sentence Tokenization) و واژه‌ها (Word Tokenization)
+شامل شش مرحله:
+۱. متن خام (Raw Text): ورودی بدون هیچ تغییری
+۲. پاک‌سازی (Cleaning): حذف تگ‌های HTML، لینک‌ها، کاراکترهای نامرئی و ناشناس‌سازی اطلاعات شخصی (PII)
+۳. نرمال‌سازی (Normalization): یکدست‌سازی یونیکد (NFKC)، حروف و ارقام، اصلاح نیم‌فاصله و کاهش تکرار حروف
+۴. توکنایزیشن (Tokenization): شکستن متن به جملات (Sentence Tokenization) و واژه‌ها (Word Tokenization)
+۵. حذف ایست‌واژه‌ها (Stopwords Removal): حذف واژه‌های پربسامد و کم‌محتوا (و، در، است، ...) و علائم نگارشی
+۶. ریشه‌یابی و بن‌واژه‌یابی (Stemming / Lemmatization):
+   ریشه‌یابی فقط وندها را می‌بُرد (کتاب‌ها -> کتاب ، می‌روم -> رو)
+   بن‌واژه‌یابی با واژه‌نامه، صورت واژه‌نامه‌ای را می‌دهد (می‌روم -> رفتن ، بگیرید -> گرفتن ، کتب -> کتاب)
 
 حالت‌های پردازش (--mode):
   general   : حالت عمومی؛ تکرار حروف به یکی، عدد -> <NUM>، ایموجی حفظ می‌شود
-  sentiment : تحلیل احساس؛ تکرار حروف به «دو تا» کاهش می‌یابد (تاکید حفظ شود)، ایموجی حفظ می‌شود
+  sentiment : تحلیل احساس؛ تکرار حروف به «دو تا» کاهش می‌یابد (تاکید حفظ شود)، ایموجی حفظ می‌شود؛
+              واژه‌های نفی و تشدید (نه، نیست، خیلی) و علائم نگارشی حذف نمی‌شوند و نفی فعل در بن‌واژه می‌ماند
   topic     : طبقه‌بندی موضوعی؛ ایموجی و علائم نگارشی حذف می‌شوند
-  ner       : شناسایی موجودیت‌ها؛ اعداد و تاریخ‌ها دست‌نخورده می‌مانند
+  ner       : شناسایی موجودیت‌ها؛ اعداد و تاریخ‌ها دست‌نخورده می‌مانند و مراحل ۵ و ۶ اجرا نمی‌شوند
 """
 
 import argparse
 import html
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
 # ثابت‌ها
@@ -40,6 +47,77 @@ LETTER = r"[^\W\d_]"
 
 # فقط حروف پایه فارسی/عربی (بدون علائم نگارشی عربی مثل ٪ که در بازه «آ-ی» هم قرار می‌گیرند)
 FA_LETTER = r"[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC]"
+
+
+# ---------------------------------------------------------------------------
+# \u0648\u0627\u0698\u0647\u200C\u0646\u0627\u0645\u0647\u200C\u0647\u0627\u06CC \u0645\u0631\u0627\u062D\u0644 \u06F5 \u0648 \u06F6
+# \u0647\u0645\u0647 \u0648\u0627\u0698\u0647\u200C\u0647\u0627 \u0628\u0647 \u0634\u06A9\u0644 \u00AB\u0646\u0631\u0645\u0627\u0644\u200C\u0634\u062F\u0647\u00BB \u0646\u0648\u0634\u062A\u0647 \u0634\u062F\u0647\u200C\u0627\u0646\u062F (\u06CC \u0648 \u06A9 \u0641\u0627\u0631\u0633\u06CC) \u062A\u0627 \u0628\u0627 \u062A\u0648\u06A9\u0646\u200C\u0647\u0627\u06CC \u062E\u0631\u0648\u062C\u06CC \u0645\u0631\u062D\u0644\u0647 \u06F4 \u062C\u0648\u0631 \u0634\u0648\u0646\u062F.
+# \u0646\u06CC\u0645\u200C\u0641\u0627\u0635\u0644\u0647 \u062F\u0631 \u06A9\u062F \u062F\u06CC\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u0628\u0631\u0627\u06CC \u0647\u0645\u06CC\u0646 \u062F\u0631 \u0627\u06CC\u0646 \u0641\u0647\u0631\u0633\u062A\u200C\u0647\u0627 \u00AB_\u00BB \u062C\u0627\u06CC \u0622\u0646 \u0646\u0648\u0634\u062A\u0647 \u0648 \u0647\u0646\u06AF\u0627\u0645 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u062A\u0628\u062F\u06CC\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F.
+# ---------------------------------------------------------------------------
+
+
+def _words(text: str) -> List[str]:
+    """\u062A\u0628\u062F\u06CC\u0644 \u0631\u0634\u062A\u0647\u200C\u0627\u06CC \u0627\u0632 \u0648\u0627\u0698\u0647\u200C\u0647\u0627\u06CC \u062C\u062F\u0627\u0634\u062F\u0647 \u0628\u0627 \u0641\u0627\u0635\u0644\u0647 \u0628\u0647 \u0641\u0647\u0631\u0633\u062A (\u00AB_\u00BB -> \u0646\u06CC\u0645\u200C\u0641\u0627\u0635\u0644\u0647)"""
+    return text.replace("_", ZWNJ).split()
+
+
+# \u0627\u06CC\u0633\u062A\u200C\u0648\u0627\u0698\u0647\u200C\u0647\u0627 (Stopwords): \u062D\u0631\u0641 \u0627\u0636\u0627\u0641\u0647 \u0648 \u0631\u0628\u0637\u060C \u0636\u0645\u06CC\u0631\u060C \u0642\u06CC\u062F \u0648 \u0641\u0639\u0644 \u06A9\u0645\u06A9\u06CC\u061B \u067E\u0631\u0628\u0633\u0627\u0645\u062F \u0648 \u0628\u062F\u0648\u0646 \u0628\u0627\u0631 \u0645\u0648\u0636\u0648\u0639\u06CC
+PERSIAN_STOPWORDS = frozenset(_words("""
+    \u0648 \u06CC\u0627 \u0627\u0645\u0627 \u0648\u0644\u06CC \u06A9\u0647 \u062A\u0627 \u0627\u06AF\u0631 \u0686\u0648\u0646 \u0632\u06CC\u0631\u0627 \u067E\u0633 \u0646\u06CC\u0632 \u0647\u0645 \u0631\u0627
+    \u0628\u0647 \u0627\u0632 \u062F\u0631 \u0628\u0627 \u0628\u0631 \u0628\u0631\u0627\u06CC \u0628\u06CC \u0628\u062F\u0648\u0646 \u062F\u0631\u0628\u0627\u0631\u0647 \u0631\u0648\u06CC \u0632\u06CC\u0631 \u0645\u06CC\u0627\u0646 \u0628\u06CC\u0646 \u0646\u0632\u062F \u062C\u0632 \u0645\u06AF\u0631 \u0645\u0627\u0646\u0646\u062F \u0645\u062B\u0644 \u0647\u0645\u0686\u0648\u0646 \u062A\u0648\u0633\u0637 \u0637\u06CC \u0636\u0645\u0646
+    \u0645\u0646 \u062A\u0648 \u0627\u0648 \u0645\u0627 \u0634\u0645\u0627 \u0622\u0646\u0647\u0627 \u0622\u0646_\u0647\u0627 \u0627\u06CC\u0634\u0627\u0646 \u0648\u06CC \u062E\u0648\u062F \u062E\u0648\u062F\u0645 \u062E\u0648\u062F\u062A \u062E\u0648\u062F\u0634 \u062E\u0648\u062F\u0645\u0627\u0646 \u062E\u0648\u062F\u062A\u0627\u0646 \u062E\u0648\u062F\u0634\u0627\u0646
+    \u0627\u06CC\u0646 \u0622\u0646 \u0627\u06CC\u0646\u0647\u0627 \u0627\u06CC\u0646_\u0647\u0627 \u0647\u0645\u06CC\u0646 \u0647\u0645\u0627\u0646 \u0686\u0646\u06CC\u0646 \u0686\u0646\u0627\u0646 \u0627\u06CC\u0646\u062C\u0627 \u0622\u0646\u062C\u0627
+    \u0647\u0631 \u0647\u0645\u0647 \u0647\u0645\u06AF\u06CC \u0647\u06CC\u0686 \u062F\u06CC\u06AF\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u06CC\u06A9\u06CC \u0628\u0631\u062E\u06CC \u0628\u0639\u0636\u06CC \u0686\u06CC\u0632\u06CC \u06A9\u0633\u06CC \u06CC\u06A9 \u0627\u06CC
+    \u0686\u0647 \u0686\u0631\u0627 \u0686\u06AF\u0648\u0646\u0647 \u0686\u0637\u0648\u0631 \u06A9\u062C\u0627 \u06A9\u06CC \u06A9\u062F\u0627\u0645 \u0686\u0646\u062F \u0686\u0642\u062F\u0631
+    \u0641\u0642\u0637 \u062A\u0646\u0647\u0627 \u062D\u062A\u06CC \u062E\u06CC\u0644\u06CC \u0628\u0633\u06CC\u0627\u0631 \u0627\u0644\u0628\u062A\u0647 \u0634\u0627\u06CC\u062F \u0628\u0627\u06CC\u062F \u0646\u0628\u0627\u06CC\u062F \u0628\u0644\u0647 \u0622\u0631\u06CC \u0646\u0647 \u0647\u0631\u06AF\u0632 \u0627\u0635\u0644\u0627 \u0647\u0646\u0648\u0632 \u0627\u06A9\u0646\u0648\u0646 \u062D\u0627\u0644\u0627
+    \u0647\u0645\u0686\u0646\u06CC\u0646 \u0633\u067E\u0633 \u0628\u0639\u062F \u0642\u0628\u0644 \u06CC\u0639\u0646\u06CC \u0628\u0646\u0627\u0628\u0631\u0627\u06CC\u0646 \u0644\u0630\u0627 \u0627\u06CC\u0646\u06A9\u0647 \u0622\u0646\u06A9\u0647
+    \u0627\u0633\u062A \u0647\u0633\u062A \u0647\u0633\u062A\u0645 \u0647\u0633\u062A\u06CC \u0647\u0633\u062A\u06CC\u0645 \u0647\u0633\u062A\u06CC\u062F \u0647\u0633\u062A\u0646\u062F \u0646\u06CC\u0633\u062A \u0646\u06CC\u0633\u062A\u0645 \u0646\u06CC\u0633\u062A\u06CC \u0646\u06CC\u0633\u062A\u06CC\u0645 \u0646\u06CC\u0633\u062A\u06CC\u062F \u0646\u06CC\u0633\u062A\u0646\u062F
+    \u0628\u0648\u062F \u0628\u0648\u062F\u0646\u062F \u0628\u0648\u062F\u0647 \u0628\u0627\u0634\u062F \u0628\u0627\u0634\u0646\u062F \u0634\u062F \u0634\u062F\u0646\u062F \u0634\u062F\u0647 \u0634\u0648\u062F \u0634\u0648\u0646\u062F \u0645\u06CC_\u0634\u0648\u062F \u0645\u06CC_\u0634\u0648\u0646\u062F
+    \u06A9\u0631\u062F \u06A9\u0631\u062F\u0646\u062F \u06A9\u0631\u062F\u0647 \u06A9\u0646\u062F \u06A9\u0646\u0646\u062F \u0645\u06CC_\u06A9\u0646\u062F \u0645\u06CC_\u06A9\u0646\u0646\u062F \u062F\u0627\u0631\u062F \u062F\u0627\u0631\u0646\u062F \u062F\u0627\u0634\u062A \u062E\u0648\u0627\u0647\u062F \u062E\u0648\u0627\u0647\u0646\u062F
+"""))
+
+# \u062F\u0631 \u062A\u062D\u0644\u06CC\u0644 \u0627\u062D\u0633\u0627\u0633\u060C \u0646\u0641\u06CC \u0648 \u062A\u0634\u062F\u06CC\u062F \u0645\u0639\u0646\u0627 \u0631\u0627 \u0639\u0648\u0636 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F (\u00AB\u062E\u0648\u0628 \u0646\u06CC\u0633\u062A\u00BB \u2260 \u00AB\u062E\u0648\u0628\u00BB) \u0648 \u062D\u0630\u0641 \u0646\u0645\u06CC\u200C\u0634\u0648\u0646\u062F
+SENTIMENT_KEEP_WORDS = frozenset(_words("""
+    \u0646\u0647 \u0646\u06CC\u0633\u062A \u0646\u06CC\u0633\u062A\u0645 \u0646\u06CC\u0633\u062A\u06CC \u0646\u06CC\u0633\u062A\u06CC\u0645 \u0646\u06CC\u0633\u062A\u06CC\u062F \u0646\u06CC\u0633\u062A\u0646\u062F \u0647\u06CC\u0686 \u0628\u062F\u0648\u0646 \u0647\u0631\u06AF\u0632 \u0627\u0635\u0644\u0627 \u0646\u0628\u0627\u06CC\u062F \u062E\u06CC\u0644\u06CC \u0628\u0633\u06CC\u0627\u0631
+"""))
+
+# \u0628\u0646 \u0645\u0627\u0636\u06CC \u0648 \u0628\u0646 \u0645\u0636\u0627\u0631\u0639 \u0627\u0641\u0639\u0627\u0644 \u067E\u0631\u06A9\u0627\u0631\u0628\u0631\u062F (\u0645\u0635\u062F\u0631 = \u0628\u0646 \u0645\u0627\u0636\u06CC + \u00AB\u0646\u00BB\u061B \u0631\u0641\u062A -> \u0631\u0641\u062A\u0646)
+VERB_STEMS = (
+    ("\u0631\u0641\u062A", "\u0631\u0648"), ("\u06A9\u0631\u062F", "\u06A9\u0646"), ("\u0634\u062F", "\u0634\u0648"), ("\u0628\u0648\u062F", "\u0628\u0627\u0634"), ("\u062F\u0627\u0634\u062A", "\u062F\u0627\u0631"),
+    ("\u06AF\u0641\u062A", "\u06AF\u0648"), ("\u062F\u06CC\u062F", "\u0628\u06CC\u0646"), ("\u0622\u0645\u062F", "\u0622\u06CC"), ("\u062E\u0648\u0627\u0633\u062A", "\u062E\u0648\u0627\u0647"), ("\u062A\u0648\u0627\u0646\u0633\u062A", "\u062A\u0648\u0627\u0646"),
+    ("\u062F\u0627\u0646\u0633\u062A", "\u062F\u0627\u0646"), ("\u06AF\u0631\u0641\u062A", "\u06AF\u06CC\u0631"), ("\u062F\u0627\u062F", "\u062F\u0647"), ("\u0632\u062F", "\u0632\u0646"), ("\u062E\u0648\u0631\u062F", "\u062E\u0648\u0631"),
+    ("\u0646\u0648\u0634\u062A", "\u0646\u0648\u06CC\u0633"), ("\u062E\u0648\u0627\u0646\u062F", "\u062E\u0648\u0627\u0646"), ("\u0622\u0648\u0631\u062F", "\u0622\u0648\u0631"), ("\u0628\u0631\u062F", "\u0628\u0631"), ("\u0633\u0627\u062E\u062A", "\u0633\u0627\u0632"),
+    ("\u06AF\u0630\u0627\u0634\u062A", "\u06AF\u0630\u0627\u0631"), ("\u0646\u0634\u0633\u062A", "\u0646\u0634\u06CC\u0646"), ("\u0634\u0646\u06CC\u062F", "\u0634\u0646\u0648"), ("\u067E\u0631\u0633\u06CC\u062F", "\u067E\u0631\u0633"), ("\u0631\u0633\u06CC\u062F", "\u0631\u0633"),
+    ("\u0645\u0627\u0646\u062F", "\u0645\u0627\u0646"), ("\u0627\u0641\u062A\u0627\u062F", "\u0627\u0641\u062A"), ("\u06CC\u0627\u0641\u062A", "\u06CC\u0627\u0628"), ("\u0641\u0631\u0633\u062A\u0627\u062F", "\u0641\u0631\u0633\u062A"), ("\u06A9\u0634\u06CC\u062F", "\u06A9\u0634"),
+    ("\u0634\u0646\u0627\u062E\u062A", "\u0634\u0646\u0627\u0633"), ("\u0641\u0631\u0648\u062E\u062A", "\u0641\u0631\u0648\u0634"), ("\u062E\u0631\u06CC\u062F", "\u062E\u0631"), ("\u0628\u0633\u062A", "\u0628\u0646\u062F"), ("\u06AF\u0634\u062A", "\u06AF\u0631\u062F"),
+    ("\u067E\u0648\u0634\u06CC\u062F", "\u067E\u0648\u0634"), ("\u0631\u06CC\u062E\u062A", "\u0631\u06CC\u0632"), ("\u0622\u0645\u0648\u062E\u062A", "\u0622\u0645\u0648\u0632"), ("\u062A\u0631\u0633\u06CC\u062F", "\u062A\u0631\u0633"), ("\u0641\u0647\u0645\u06CC\u062F", "\u0641\u0647\u0645"),
+    ("\u067E\u0631\u062F\u0627\u062E\u062A", "\u067E\u0631\u062F\u0627\u0632"), ("\u0627\u0646\u062F\u0627\u062E\u062A", "\u0627\u0646\u062F\u0627\u0632"), ("\u06AF\u0630\u0634\u062A", "\u06AF\u0630\u0631"), ("\u0634\u06A9\u0633\u062A", "\u0634\u06A9\u0646"), ("\u06A9\u0648\u0634\u06CC\u062F", "\u06A9\u0648\u0634"),
+    ("\u067E\u0633\u0646\u062F\u06CC\u062F", "\u067E\u0633\u0646\u062F"),
+)
+PAST_STEMS = {past: past + "\u0646" for past, _ in VERB_STEMS}
+PRESENT_STEMS = {present: past + "\u0646" for past, present in VERB_STEMS}
+
+# \u0628\u0646\u200C\u0647\u0627\u06CC \u0645\u0636\u0627\u0631\u0639\u06CC \u06A9\u0647 \u0628\u062F\u0648\u0646 \u067E\u06CC\u0634\u0648\u0646\u062F \u00AB\u0645\u06CC/\u0628\u00BB \u0647\u0645 \u0641\u0639\u0644\u200C\u0627\u0646\u062F: \u0641\u0639\u0644\u200C\u0647\u0627\u06CC \u0633\u0628\u06A9 \u062F\u0631 \u0641\u0639\u0644 \u0645\u0631\u06A9\u0628 (\u00AB\u0645\u0637\u0627\u0644\u0639\u0647 \u06A9\u0646\u0645\u00BB\u060C \u00AB\u067E\u06CC\u0627\u0645 \u062F\u0647\u06CC\u062F\u00BB)
+# \u0648 \u0627\u0641\u0639\u0627\u0644\u06CC \u06A9\u0647 \u00AB\u0645\u06CC\u00BB \u0646\u0645\u06CC\u200C\u06AF\u06CC\u0631\u0646\u062F (\u00AB\u062F\u0627\u0631\u0645\u00BB\u060C \u00AB\u0628\u0627\u0634\u062F\u00BB\u060C \u00AB\u062E\u0648\u0627\u0647\u0645\u00BB). \u0628\u0646 \u0645\u0636\u0627\u0631\u0639 \u0628\u0642\u06CC\u0647 \u0627\u0641\u0639\u0627\u0644 \u0641\u0642\u0637 \u0628\u0627 \u067E\u06CC\u0634\u0648\u0646\u062F \u0641\u0639\u0644 \u062D\u0633\u0627\u0628
+# \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u0648\u06AF\u0631\u0646\u0647 \u00AB\u0631\u0633\u0645\u00BB (\u0631\u0633 + \u0645) \u06CC\u0627 \u00AB\u0631\u0648\u062F\u00BB (\u0631\u0648 + \u062F) \u0628\u0647\u200C\u0627\u0634\u062A\u0628\u0627\u0647 \u0641\u0639\u0644 \u062A\u0634\u062E\u06CC\u0635 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u062F\u0646\u062F.
+BARE_PRESENT_STEMS = frozenset({"\u06A9\u0646", "\u0634\u0648", "\u062F\u0647", "\u062F\u0627\u0631", "\u0628\u0627\u0634", "\u062E\u0648\u0627\u0647"})
+
+VERB_PREFIXES = ("\u0645\u06CC", "\u0646\u0645\u06CC")  # \u067E\u06CC\u0634\u0648\u0646\u062F \u0627\u0633\u062A\u0645\u0631\u0627\u0631\u06CC \u06A9\u0647 \u0646\u0631\u0645\u0627\u0644\u200C\u0633\u0627\u0632\u06CC \u0628\u0627 \u0646\u06CC\u0645\u200C\u0641\u0627\u0635\u0644\u0647 \u0628\u0647 \u0641\u0639\u0644 \u0686\u0633\u0628\u0627\u0646\u062F\u0647
+VERB_ENDINGS = ("\u06CC\u0645", "\u06CC\u062F", "\u0646\u062F", "\u0645", "\u06CC", "\u062F", "\u0647", "")  # \u0634\u0646\u0627\u0633\u0647\u200C\u0647\u0627 \u0648 \u00AB\u0647\u00BB \u0635\u0641\u062A \u0645\u0641\u0639\u0648\u0644\u06CC\u061B \u0628\u0644\u0646\u062F \u0628\u0647 \u06A9\u0648\u062A\u0627\u0647
+PERFECT_ENDINGS = frozenset(_words("\u0627\u0645 \u0627\u06CC \u0627\u0633\u062A \u0627\u06CC\u0645 \u0627\u06CC\u062F \u0627\u0646\u062F"))  # \u0634\u0646\u0627\u0633\u0647 \u0645\u0627\u0636\u06CC \u0646\u0642\u0644\u06CC: \u0631\u0641\u062A\u0647\u200C\u0627\u0646\u062F
+
+# \u067E\u0633\u0648\u0646\u062F\u0647\u0627\u06CC\u06CC \u06A9\u0647 \u0631\u06CC\u0634\u0647\u200C\u06CC\u0627\u0628 \u0628\u0631\u0645\u06CC\u200C\u062F\u0627\u0631\u062F
+ZWNJ_SUFFIXES = frozenset(_words("""
+    \u0647\u0627 \u0647\u0627\u06CC \u0647\u0627\u06CC\u06CC \u0647\u0627\u06CC\u0645 \u0647\u0627\u06CC\u062A \u0647\u0627\u06CC\u0634 \u0647\u0627\u06CC\u0645\u0627\u0646 \u0647\u0627\u06CC\u062A\u0627\u0646 \u0647\u0627\u06CC\u0634\u0627\u0646 \u062A\u0631 \u062A\u0631\u06CC\u0646 \u0627\u0645 \u0627\u062A \u0627\u0634 \u0627\u06CC \u0627\u06CC\u0645 \u0627\u06CC\u062F \u0627\u0646\u062F \u0627\u0633\u062A \u0645\u0627\u0646 \u062A\u0627\u0646 \u0634\u0627\u0646 \u06CC
+"""))  # \u0628\u0639\u062F \u0627\u0632 \u0646\u06CC\u0645\u200C\u0641\u0627\u0635\u0644\u0647\u061B \u0686\u0648\u0646 \u0645\u0631\u0632 \u0648\u0627\u0698\u0647 \u0645\u0634\u062E\u0635 \u0627\u0633\u062A\u060C \u0628\u06CC\u200C\u062E\u0637\u0631 \u0628\u0631\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F (\u06A9\u062A\u0627\u0628\u200C\u0647\u0627 -> \u06A9\u062A\u0627\u0628)
+ATTACHED_SUFFIXES = ("\u0647\u0627\u06CC\u06CC", "\u062A\u0631\u06CC\u0646", "\u0647\u0627\u06CC", "\u0647\u0627")  # \u0686\u0633\u0628\u06CC\u062F\u0647 \u0628\u062F\u0648\u0646 \u0646\u06CC\u0645\u200C\u0641\u0627\u0635\u0644\u0647 (\u06A9\u062A\u0627\u0628\u0647\u0627 -> \u06A9\u062A\u0627\u0628)
+PERSON_ENDINGS = ("\u06CC\u0645", "\u06CC\u062F", "\u0646\u062F", "\u0645", "\u06CC", "\u062F")  # \u0634\u0646\u0627\u0633\u0647 \u0641\u0639\u0644 \u0628\u0639\u062F \u0627\u0632 \u00AB\u0645\u06CC\u00BB (\u0645\u06CC\u200C\u0631\u0648\u0645 -> \u0631\u0648)
+
+# \u062C\u0645\u0639 \u0645\u06A9\u0633\u0631 (\u0639\u0631\u0628\u06CC) -> \u0645\u0641\u0631\u062F\u061B \u0627\u06CC\u0646\u200C\u0647\u0627 \u0628\u0627 \u0628\u0631\u06CC\u062F\u0646 \u067E\u0633\u0648\u0646\u062F \u0628\u0647 \u0645\u0641\u0631\u062F \u0646\u0645\u06CC\u200C\u0631\u0633\u0646\u062F \u0648 \u0648\u0627\u0698\u0647\u200C\u0646\u0627\u0645\u0647 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0646\u062F
+IRREGULAR_PLURALS = {
+    "\u06A9\u062A\u0628": "\u06A9\u062A\u0627\u0628", "\u0639\u0644\u0648\u0645": "\u0639\u0644\u0645", "\u0627\u062E\u0628\u0627\u0631": "\u062E\u0628\u0631", "\u0627\u0641\u0631\u0627\u062F": "\u0641\u0631\u062F", "\u0627\u0634\u062E\u0627\u0635": "\u0634\u062E\u0635",
+    "\u0645\u0646\u0627\u0628\u0639": "\u0645\u0646\u0628\u0639", "\u0645\u062F\u0627\u0631\u0633": "\u0645\u062F\u0631\u0633\u0647", "\u0646\u062A\u0627\u06CC\u062C": "\u0646\u062A\u06CC\u062C\u0647", "\u0645\u0633\u0627\u0626\u0644": "\u0645\u0633\u0626\u0644\u0647", "\u062D\u0642\u0648\u0642": "\u062D\u0642",
+}
 
 
 @dataclass
@@ -66,6 +144,10 @@ class PersianNLPPipeline:
         self.config = config or PipelineConfig()
         self._init_translation_table()
         self._init_regex_patterns()
+        # ایست‌واژه‌های این حالت (در sentiment واژه‌های نفی و تشدید حذف نمی‌شوند)
+        self.stopwords = PERSIAN_STOPWORDS
+        if self.config.task_mode == "sentiment":
+            self.stopwords = PERSIAN_STOPWORDS - SENTIMENT_KEEP_WORDS
 
     def _init_translation_table(self) -> None:
         """ساخت جدول نگاشت نویسه‌ها برای یکدست‌سازی حروف عربی، ارقام و علائم"""
@@ -158,6 +240,9 @@ class PersianNLPPipeline:
         self.word_tokenize_re = re.compile(
             rf"<(?:{placeholders})>|[0-9۰-۹]+(?:\.[0-9۰-۹]+)?|(?:[^\W_]|{ZWNJ})+|\S"
         )
+
+        # ۴. الگوی مرحله ریشه‌یابی: فقط واژه‌های فارسی ریشه‌یابی می‌شوند (نه <NUM>، ایموجی یا واژه لاتین)
+        self.fa_word_re = re.compile(rf"(?:{FA_LETTER}|{ZWNJ})+")
 
     @staticmethod
     def _unescape_match(m: "re.Match[str]") -> str:
@@ -305,10 +390,127 @@ class PersianNLPPipeline:
         return re.sub(r"\s+", " ", self.topic_punct_re.sub(" ", text)).strip()
 
     # =========================================================================
+    # مرحله ۵: حذف ایست‌واژه‌ها (Stopwords Removal)
+    # =========================================================================
+    def remove_stopwords(self, tokens: List[str]) -> Tuple[List[str], List[str]]:
+        """
+        حذف ایست‌واژه‌ها (و، در، است، ...) و توکن‌های علامت نگارشی.
+        خروجی: (توکن‌های باقی‌مانده، توکن‌های حذف‌شده)
+        در حالت sentiment علائم نگارشی («!»، «؟») حامل احساس‌اند و حذف نمی‌شوند.
+        """
+        drop_punct = self.config.task_mode != "sentiment"
+        kept: List[str] = []
+        removed: List[str] = []
+        for token in tokens:
+            drop = token in self.stopwords or (drop_punct and self._is_punctuation(token))
+            (removed if drop else kept).append(token)
+        return kept, removed
+
+    @staticmethod
+    def _is_punctuation(token: str) -> bool:
+        """توکن فقط از علائم نگارشی تشکیل شده باشد (ایموجی علامت نگارشی نیست و حفظ می‌شود)"""
+        return all(unicodedata.category(ch).startswith("P") for ch in token)
+
+    # =========================================================================
+    # مرحله ۶: ریشه‌یابی و بن‌واژه‌یابی (Stemming / Lemmatization)
+    # =========================================================================
+    def stem(self, token: str) -> str:
+        """
+        ریشه‌یابی (Stemming) قاعده‌محور و بدون واژه‌نامه؛ فقط وندها بریده می‌شوند:
+          - پسوند جداشده با نیم‌فاصله:            کتاب‌ها -> کتاب ، بزرگ‌ترین -> بزرگ
+          - پیشوند «می/نمی» و شناسه بعد از آن:  می‌روم -> رو
+          - پسوند جمع/عالی چسبیده:               کتابها -> کتاب
+        چون واژه‌نامه ندارد، «بگیرید» و «کتب» را نمی‌شناسد؛ آن کار بن‌واژه‌یاب است.
+        """
+        if not self.fa_word_re.fullmatch(token):
+            return token
+        parts = token.split(ZWNJ)
+        if len(parts) > 1 and parts[-1] in ZWNJ_SUFFIXES:
+            parts = parts[:-1]
+        if len(parts) > 1 and parts[0] in VERB_PREFIXES:
+            return self._strip_suffix(ZWNJ.join(parts[1:]), PERSON_ENDINGS, min_len=2)
+        if len(parts) > 1:
+            return ZWNJ.join(parts)
+        # حداقل سه حرف باید بماند تا «تنها» به «تن» تبدیل نشود
+        return self._strip_suffix(parts[0], ATTACHED_SUFFIXES, min_len=3)
+
+    @staticmethod
+    def _strip_suffix(word: str, suffixes: Tuple[str, ...], min_len: int) -> str:
+        """برداشتن نخستین پسوند منطبق (فهرست بلند به کوتاه است)، به شرط ماندن دست‌کم min_len حرف"""
+        for suffix in suffixes:
+            if word.endswith(suffix) and len(word) - len(suffix) >= min_len:
+                return word[: -len(suffix)]
+        return word
+
+    def lemmatize(self, token: str) -> str:
+        """
+        بن‌واژه‌یابی (Lemmatization) واژه‌نامه‌محور؛ صورت واژه‌نامه‌ای واژه را برمی‌گرداند:
+          - جمع مکسر -> مفرد:  کتب -> کتاب
+          - فعل -> مصدر:       می‌روم -> رفتن ، بگیرید -> گرفتن ، شده -> شدن
+          - اسم و صفت:          کتاب‌ها -> کتاب (همان قواعد ریشه‌یاب)
+        در حالت sentiment نفی فعل حفظ می‌شود (نمی‌خواهم -> نخواستن) چون معنای جمله را برعکس می‌کند.
+        """
+        if not self.fa_word_re.fullmatch(token):
+            return token
+        if token in IRREGULAR_PLURALS:
+            return IRREGULAR_PLURALS[token]
+        verb = self._analyze_verb(token)
+        if verb:
+            infinitive, negative = verb
+            if negative and self.config.task_mode == "sentiment":
+                return "ن" + infinitive
+            return infinitive
+        word = self.stem(token)
+        # فعل ناشناخته با «نمی»: ریشه‌یاب نفی را می‌بُرد (نمی‌پسندم -> پسند)؛ در sentiment برگردانده می‌شود
+        if self.config.task_mode == "sentiment" and token.startswith("نمی" + ZWNJ):
+            return "ن" + word
+        return IRREGULAR_PLURALS.get(word, word)
+
+    @staticmethod
+    def _analyze_verb(token: str) -> Optional[Tuple[str, bool]]:
+        """
+        تحلیل فعل به «پیشوند + بن + شناسه» و جست‌وجوی بن در واژه‌نامه VERB_STEMS.
+        خروجی: (مصدر، منفی بودن) یا None اگر واژه فعلِ شناخته‌شده نباشد.
+        """
+        parts = token.split(ZWNJ)
+        prefix: Optional[str] = None
+        negative = False
+        if len(parts) > 1 and parts[0] in VERB_PREFIXES:  # می‌روم ، نمی‌خواهم
+            prefix, negative = "می", parts[0] == "نمی"
+            parts = parts[1:]
+        if len(parts) == 2 and parts[1] in PERFECT_ENDINGS:  # رفته‌اند -> رفته
+            parts = parts[:1]
+        if len(parts) != 1:
+            return None
+        word = parts[0]
+
+        # حالت‌های ممکن: خود واژه، و اگر «می» نداشت، با برداشتن «ن» نفی (نرفتم) یا «ب» امر/التزامی (بگیرید)
+        candidates = [(word, prefix, negative)]
+        if prefix is None and len(word) > 2:
+            if word.startswith("ن"):
+                candidates.append((word[1:], "ن", True))
+            if word.startswith("ب"):
+                candidates.append((word[1:], "ب", False))
+
+        for base, pre, neg in candidates:
+            for ending in VERB_ENDINGS:
+                if not base.endswith(ending):
+                    continue
+                stem = base[: len(base) - len(ending)]
+                # بن ماضی: رفت، رفتم، رفته ، نرفتند (با «ب» یا شناسه «د» صرف نمی‌شود)
+                if stem in PAST_STEMS and pre != "ب" and ending != "د":
+                    return PAST_STEMS[stem], neg
+                # بن مضارع: پیشوند فعل لازم است، مگر بن‌های BARE_PRESENT_STEMS همراه شناسه (کنم، دهید)
+                has_affix = pre is not None or (stem in BARE_PRESENT_STEMS and ending != "")
+                if stem in PRESENT_STEMS and ending != "ه" and has_affix:
+                    return PRESENT_STEMS[stem], neg
+        return None
+
+    # =========================================================================
     # اجرای کامل پایپ‌لاین و استخراج آمار
     # =========================================================================
     def process(self, raw_text: str) -> Dict[str, Any]:
-        """اجرای ترتیبی پاک‌سازی -> نرمال‌سازی -> توکنایزیشن"""
+        """اجرای ترتیبی پاک‌سازی -> نرمال‌سازی -> توکنایزیشن -> حذف ایست‌واژه -> ریشه‌یابی/بن‌واژه‌یابی"""
         cleaned = self.clean(raw_text)
         normalized = self.normalize(cleaned)
 
@@ -324,6 +526,15 @@ class PersianNLPPipeline:
             for s in sentences
         ]
 
+        # مراحل ۵ و ۶؛ در NER اجرا نمی‌شوند: واژه‌های نقشی («در تهران») و شکل اصلی نام‌ها لازم‌اند
+        if self.config.task_mode == "ner":
+            content_tokens, removed_tokens = list(word_tokens), []
+            stems = lemmas = list(word_tokens)
+        else:
+            content_tokens, removed_tokens = self.remove_stopwords(word_tokens)
+            stems = [self.stem(t) for t in content_tokens]
+            lemmas = [self.lemmatize(t) for t in content_tokens]
+
         # محاسبه آمار واژگان (Token vs Type/Vocabulary Size)
         raw_tokens = raw_text.split()
         return {
@@ -333,11 +544,20 @@ class PersianNLPPipeline:
             "sentences": sentences,
             "word_tokens": word_tokens,
             "tokens_per_sentence": tokens_per_sentence,
+            "content_tokens": content_tokens,
+            "removed_stopwords": removed_tokens,
+            "stems": stems,
+            "lemmas": lemmas,
             "stats": {
                 "raw_token_count": len(raw_tokens),
                 "raw_vocab_size": len(set(raw_tokens)),
+                # final_* = خروجی توکنایزیشن (نام کلیدها برای سازگاری با نسخه قبل حفظ شده)
                 "final_token_count": len(word_tokens),
                 "final_vocab_size": len(set(word_tokens)),
+                "content_token_count": len(content_tokens),
+                "content_vocab_size": len(set(content_tokens)),
+                "stem_vocab_size": len(set(stems)),
+                "lemma_vocab_size": len(set(lemmas)),
                 "sentence_count": len(sentences),
                 # idempotency: اجرای دوباره کل پایپ‌لاین روی خروجی نباید چیزی را عوض کند
                 "is_idempotent": (
@@ -359,46 +579,78 @@ def print_pipeline_output(result: Dict[str, Any], mode: str) -> None:
         "\033[0m",
     )
 
-    # بخش ۱: ورودی بدون هیچ تغییری
+    st = result["stats"]
+    skipped = mode == "ner"  # مراحل ۵ و ۶ در NER اجرا نمی‌شوند
+
+    # مرحله ۱: ورودی بدون هیچ تغییری
     print(f"\n{BOLD}{CYAN}=== ۱. متن خام ورودی (Raw Text) ==={RESET}")
     print(result["raw_text"])
 
-    # بخش ۲: خروجی نهایی دو مرحله اول
-    print(
-        f"\n{BOLD}{GREEN}=== ۲. متن پس از پاک‌سازی و نرمال‌سازی (Mode: {mode}) ==={RESET}"
-    )
+    # مرحله ۲: پاک‌سازی (فاصله‌های اضافه کنار تگ‌های جایگزین فقط برای نمایش یکی می‌شوند)
+    print(f"\n{BOLD}{GREEN}=== ۲. پاک‌سازی (Cleaning) ==={RESET}")
+    print(" ".join(result["cleaned_text"].split()))
+
+    # مرحله ۳: نرمال‌سازی
+    print(f"\n{BOLD}{GREEN}=== ۳. نرمال‌سازی (Normalization - Mode: {mode}) ==={RESET}")
     print(result["normalized_text"])
 
-    # بخش ۳: جمله‌ها
+    # مرحله ۴: جمله‌ها و واژه‌ها
     print(
-        f"\n{BOLD}{MAGENTA}=== ۳. توکنایزیشن در سطح جمله (Sentence Tokenization: {result['stats']['sentence_count']} جمله) ==={RESET}"
+        f"\n{BOLD}{MAGENTA}=== ۴. توکنایزیشن (Tokenization: {st['sentence_count']} جمله، {st['final_token_count']} توکن) ==={RESET}"
     )
     for i, sent in enumerate(result["sentences"], 1):
         print(f"  [جمله {i}] {sent}")
+    print(f"  توکن‌ها: {_join_tokens(result['word_tokens'])}")
 
-    # بخش ۴: واژه‌ها
+    # مرحله ۵: ایست‌واژه‌ها؛ واژه‌های حذف‌شده همراه تعداد تکرار
     print(
-        f"\n{BOLD}{YELLOW}=== ۴. توکنایزیشن در سطح واژه (Word Tokenization: {result['stats']['final_token_count']} توکن) ==={RESET}"
+        f"\n{BOLD}{YELLOW}=== ۵. حذف ایست‌واژه‌ها (Stopwords Removal: {st['final_token_count']} --> {st['content_token_count']} توکن) ==={RESET}"
     )
-    print(result["word_tokens"])
+    if skipped:
+        print("  (در حالت ner اجرا نمی‌شود: واژه‌هایی مثل «در» و «از» برای تشخیص موجودیت لازم‌اند)")
+    else:
+        removed = Counter(result["removed_stopwords"]).most_common()
+        print(f"  باقی‌مانده: {_join_tokens(result['content_tokens'])}")
+        print(
+            f"  حذف‌شده ({len(result['removed_stopwords'])}): "
+            + "  ".join(f"{w}({n})" if n > 1 else w for w, n in removed)
+        )
 
-    # بخش ۵: آمار و تست کیفیت
-    st = result["stats"]
-    print(f"\n{BOLD}{CYAN}=== ۵. آمار متن (Token / Type) و تست کیفیت ==={RESET}")
+    # مرحله ۶: نگاشت هر واژه تغییرکرده به ریشه و بن‌واژه
+    print(f"\n{BOLD}{CYAN}=== ۶. ریشه‌یابی و بن‌واژه‌یابی (Stemming / Lemmatization) ==={RESET}")
+    if skipped:
+        print("  (در حالت ner اجرا نمی‌شود: نام‌ها و موجودیت‌ها باید به شکل اصلی بمانند)")
+    else:
+        triples = zip(result["content_tokens"], result["stems"], result["lemmas"])
+        # dict.fromkeys: حذف تکراری‌ها با حفظ ترتیب
+        changed = list(dict.fromkeys(t for t in triples if t[1] != t[0] or t[2] != t[0]))
+        print("  نگاشت واژه‌ها (واژه --> Stem | Lemma):")
+        for token, stem, lemma in changed:
+            print(f"    {token}  -->  {stem} | {lemma}")
+        if not changed:
+            print("    (هیچ واژه‌ای تغییر نکرد)")
+        print(f"  خروجی نهایی (Lemmas): {_join_tokens(result['lemmas'])}")
+
+    # آمار هر مرحله و تست کیفیت
+    print(f"\n{BOLD}{CYAN}=== آمار هر مرحله (Tokens / Types) و تست کیفیت ==={RESET}")
+    print(f"• ۱. متن خام (split ساده)  : {st['raw_token_count']} توکن / {st['raw_vocab_size']} واژه یکتا")
+    print(f"• ۴. توکنایزیشن            : {st['final_token_count']} توکن / {st['final_vocab_size']} واژه یکتا")
+    print(f"• ۵. حذف ایست‌واژه‌ها       : {st['content_token_count']} توکن / {st['content_vocab_size']} واژه یکتا")
+    print(f"• ۶. ریشه‌یابی (Stem)       : {st['content_token_count']} توکن / {st['stem_vocab_size']} واژه یکتا")
+    print(f"• ۶. بن‌واژه‌یابی (Lemma)   : {st['content_token_count']} توکن / {st['lemma_vocab_size']} واژه یکتا")
     print(
-        f"• تعداد کل توکن‌ها (Tokens)     : {st['raw_token_count']} (با split ساده)  -->  {st['final_token_count']} (توکنایزر دقیق)"
+        f"• تست Idempotency (مراحل ۲ و ۳): {'✅ موفق' if st['is_idempotent'] else '❌ ناموفق'}\n"
     )
-    print(
-        f"• اندازه واژگان یکتا (Types/V) : {st['raw_vocab_size']}  -->  {st['final_vocab_size']}"
-    )
-    print(
-        f"• تست Idempotency              : {'✅ موفق' if st['is_idempotent'] else '❌ ناموفق'}\n"
-    )
+
+
+def _join_tokens(tokens: List[str]) -> str:
+    """نمایش فهرست توکن‌ها با « | » (repr پایتون نیم‌فاصله را به‌صورت \\u200c نشان می‌داد)"""
+    return "[ " + " | ".join(tokens) + " ]"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Persian NLP Cleaning, Normalization & Tokenization Pipeline"
+        description="Persian NLP Pipeline: Cleaning, Normalization, Tokenization, Stopwords Removal & Stemming/Lemmatization"
     )
     parser.add_argument(
         "--mode",

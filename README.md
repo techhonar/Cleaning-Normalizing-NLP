@@ -21,20 +21,20 @@
 
 ]()
 
-A zero-dependency, modular Python preprocessor for Persian text: cleaning, four-level normalization, and sentence/word tokenization. It resolves common Persian script problems, including Arabic-Persian character unification, invisible directional characters, Zero-Width Non-Joiners (ZWNJ / نیم‌فاصله), repeated-character compression, and PII anonymization.
+A zero-dependency, modular Python preprocessor for Persian text that runs the six classic preprocessing stages: raw text, cleaning, four-level normalization, sentence/word tokenization, stopword removal, and stemming/lemmatization. It resolves common Persian script problems, including Arabic-Persian character unification, invisible directional characters, Zero-Width Non-Joiners (ZWNJ / نیم‌فاصله), repeated-character compression, and PII anonymization.
 
 ---
 
 ## Architecture Overview
 
-The pipeline is deterministic and runs in three phases. It is designed to shrink vocabulary noise and to be **idempotent** (running it on its own output changes nothing).
+The pipeline is deterministic and runs in six stages. It is designed to shrink vocabulary noise, and stages 2–3 are **idempotent** (running them on their own output changes nothing).
 
 ```text
-Raw Input Text
+Stage 1: Raw Input Text
       │
       ▼
 ┌────────────────────────────────────────────────────────┐
-│  Phase 1: Structural Cleaning                          │
+│  Stage 2: Structural Cleaning                          │
 │  • HTML entity decoding & tag stripping                │
 │  • Invisible/control character & diacritic removal     │
 │  • PII masking: phone (09xx / +98 / 0098) & email      │
@@ -43,7 +43,7 @@ Raw Input Text
       │
       ▼
 ┌────────────────────────────────────────────────────────┐
-│  Phase 2: Four-Level Normalization                     │
+│  Stage 3: Four-Level Normalization                     │
 │  1. Character: Unicode NFKC & Arabic→Persian map       │
 │  2. Format: canonical digits & <NUM> masking           │
 │  3. Word: repeated-letter reduction                    │
@@ -52,13 +52,27 @@ Raw Input Text
       │
       ▼
 ┌────────────────────────────────────────────────────────┐
-│  Phase 3: Tokenization                                 │
+│  Stage 4: Tokenization                                 │
 │  • Sentence tokenization (keeps decimals like ۳.۱۴)    │
 │  • Word tokenization (ZWNJ words and <TAGS> stay whole)│
 └────────────────────────────────────────────────────────┘
       │
       ▼
-Standardized Output + Token/Type Statistics + Idempotency Check
+┌────────────────────────────────────────────────────────┐
+│  Stage 5: Stopword Removal                             │
+│  • Built-in Persian stopword list (و، در، است، ...)    │
+│  • Punctuation tokens dropped; removed words listed    │
+└────────────────────────────────────────────────────────┘
+      │
+      ▼
+┌────────────────────────────────────────────────────────┐
+│  Stage 6: Stemming / Lemmatization                     │
+│  • Stem: rule-based affix stripping (کتاب‌ها → کتاب)    │
+│  • Lemma: verb dictionary → infinitive (می‌روم → رفتن)  │
+└────────────────────────────────────────────────────────┘
+      │
+      ▼
+Final Tokens + Per-Stage Token/Type Statistics + Idempotency Check
 ```
 
 ### 1. Four Levels of Normalization
@@ -78,6 +92,8 @@ All modes share the same cleaning, PII masking, character unification, and ZWNJ 
 | Punctuation | kept (duplicates collapsed) | kept (duplicates collapsed) | **removed** | kept (duplicates collapsed) |
 | Numbers | `<NUM>` | `<NUM>` | `<NUM>` (removed if `use_placeholders=False`) | **kept** (as Persian digits) |
 | URL / email / phone / @mention | `<URL>` `<EMAIL>` `<PHONE>` `<USER>` | same | same | same |
+| Stopword removal (stage 5) | stopwords + punctuation removed | negation/intensifier words (`نه`, `نیست`, `خیلی`, …) and punctuation **kept** | stopwords removed | **skipped** |
+| Stemming / lemmatization (stage 6) | yes | yes; verb negation kept (`نمی‌خواهم` → `نخواستن`) | yes | **skipped** (entities keep their surface form) |
 | Best for | general-purpose NLP | sentiment analysis | topic classification | named entity recognition |
 
 > In `topic` mode, sentences are split **before** punctuation is removed, so sentence tokenization still works.
@@ -90,6 +106,22 @@ All modes share the same cleaning, PII masking, character unification, and ZWNJ 
 | `نرخ رشد ۳.۱۴ درصد و قیمت 12000 تومان است...` | `نرخ رشد <NUM> درصد و قیمت <NUM> تومان است…` | `نرخ رشد <NUM> درصد و قیمت <NUM> تومان است…` | `نرخ رشد <NUM> درصد و قیمت <NUM> تومان است` | `نرخ رشد ۳.۱۴ درصد و قیمت ۱۲۰۰۰ تومان است…` |
 | `تماس: 09123456789 یا info@uni.ac.ir` | `تماس: <PHONE> یا <EMAIL>` | `تماس: <PHONE> یا <EMAIL>` | `تماس: <PHONE> یا <EMAIL>` | `تماس: <PHONE> یا <EMAIL>` |
 | `او مي‌رود و كِتاب ها را می خواند` | `او می‌رود و کتاب‌ها را می‌خواند` | *(identical)* | *(identical)* | *(identical)* |
+
+### 3. Stopword Removal, Stemming & Lemmatization
+
+* **Stopword removal (stage 5):** drops about 150 built-in Persian function words (prepositions, conjunctions, pronouns, auxiliary verbs such as `است`/`شده`/`می‌شود`) and punctuation tokens. Placeholders (`<NUM>`, `<URL>`, …) and emojis are kept. Every run prints the removed words with their counts.
+* **Stemming (stage 6):** rule-based and dictionary-free. It strips the verbal prefix `می‌`/`نمی‌` with the person ending, ZWNJ-attached suffixes (`ها`, `ترین`, `ام`, …), and attached plural/superlative suffixes when at least three letters remain (so `تنها` is not cut to `تن`).
+* **Lemmatization (stage 6):** dictionary-based. A table of about 45 common verbs (past stem + present stem) maps conjugated forms to the infinitive, including the `ب`/`ن` prefixes and participles. A small table maps Arabic broken plurals to the singular. Everything else falls back to the stemmer rules.
+
+| Token | Stem | Lemma |
+| :--- | :--- | :--- |
+| `کتاب‌ها` | `کتاب` | `کتاب` |
+| `می‌روم` | `رو` | `رفتن` |
+| `بگیرید` | `بگیرید` | `گرفتن` |
+| `شده` | `شده` | `شدن` |
+| `کتب` | `کتب` | `کتاب` |
+
+The stemmer cannot handle `بگیرید` or `کتب` because they need a dictionary. That is the difference between the two techniques.
 
 ---
 
@@ -237,42 +269,68 @@ result = pipeline.process("سلام، تماس: 09123456789")
 print(result["normalized_text"])   # clean + normalized string
 print(result["sentences"])         # list of sentences
 print(result["word_tokens"])       # list of tokens
-print(result["stats"])             # token/type counts, is_idempotent, ...
+print(result["content_tokens"])    # tokens after stopword removal
+print(result["removed_stopwords"]) # removed stopwords and punctuation
+print(result["stems"])             # stage 6: stems
+print(result["lemmas"])            # stage 6: lemmas (final output)
+print(result["stats"])             # per-stage token/type counts, is_idempotent, ...
 ```
+
+The stages can also be called one at a time: `remove_stopwords(tokens)` returns `(kept, removed)`, and `stem(token)` and `lemmatize(token)` work on a single token.
 
 ---
 
 ## Verification & Statistical Quality Metrics
 
-Every run prints the raw text, the normalized text, sentence and word tokens, and a statistics block. Real output of the default `general` mode on a benchmark text:
+Every run prints all six stages and a per-stage statistics block. Real output of the default `general` mode on the built-in sample (long token lists shortened with `…`):
 
 ```text
 === ۱. متن خام ورودی (Raw Text) ===
 <p>سلاااام به همگیییی 😍!! حال شما چطوره ? </p>
-این يك متن آزمايشي است؛ کتاب ها و مقاله هاي علمی در حوزه #یادگیری_ماشین و #هوش_مصنوعی بسیار بزرگ تر شده‌اند. من امروز ساعت 14:30 به دانِشگاه مي‌روم و كِتاب ها را مطالعه می کنم... 
-برای ارتباط با @ali_ai به آدرس https://example.com/nlp?id=45 یا ایمیل info@university.ac.ir پیام دهید یا با شماره 09123456789 تماس بگیرید. كشششـــــيده نویسی و نویسه‌های نامرئی نیز حذف می‌شوند.
+این يك متن آزمايشي در حوزه #پردازش_زبان_طبیعی است. من امروز به دانِشگاه مي‌روم و كِتاب ها را مطالعه می کنم! کلمه كِتاب با کتاب یا کتاب ها پس از نرمال سازی یکدست می‌شوند... نرخ رشد مدل ۳.۱۴ درصد گزارش شده است. برای ارتباط با @ali_ai به https://example.com/nlp?id=12 یا ایمیل info@uni.ac.ir پیام دهید یا با شماره 09123456789 تماس بگیرید. كشششـــــيده نویسی و نویسه‎های نامرئی​ نیز برطرف شوند.
 
-=== ۲. متن پس از پاک‌سازی و نرمال‌سازی (Mode: general) ===
-سلام به همگی 😍! حال شما چطوره؟ این یک متن آزمایشی است؛ کتاب‌ها و مقاله‌های علمی در حوزه یادگیری ماشین و هوش مصنوعی بسیار بزرگ‌تر شده‌اند. من امروز ساعت <NUM>:<NUM> به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم… برای ارتباط با <USER> به آدرس <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. کشیده نویسی و نویسه‌های نامرئی نیز حذف می‌شوند.
+=== ۲. پاک‌سازی (Cleaning) ===
+سلاااام به همگیییی 😍!! حال شما چطوره ? این يك متن آزمايشي در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه مي‌روم و كتاب ها را مطالعه می کنم! کلمه كتاب با کتاب یا کتاب ها پس از نرمال سازی یکدست می‌شوند... نرخ رشد مدل ۳.۱۴ درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. كشششيده نویسی و نویسههای نامرئی نیز برطرف شوند.
 
-=== ۳. توکنایزیشن در سطح جمله (Sentence Tokenization: 6 جمله) ===
+=== ۳. نرمال‌سازی (Normalization - Mode: general) ===
+سلام به همگی 😍! حال شما چطوره؟ این یک متن آزمایشی در حوزه پردازش زبان طبیعی است. من امروز به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم! کلمه کتاب با کتاب یا کتاب‌ها پس از نرمال سازی یکدست می‌شوند… نرخ رشد مدل <NUM> درصد گزارش شده است. برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید. کشیده نویسی و نویسههای نامرئی نیز برطرف شوند.
+
+=== ۴. توکنایزیشن (Tokenization: 8 جمله، 80 توکن) ===
   [جمله 1] سلام به همگی 😍!
   [جمله 2] حال شما چطوره؟
-  [جمله 3] این یک متن آزمایشی است؛ کتاب‌ها و مقاله‌های علمی در حوزه یادگیری ماشین و هوش مصنوعی بسیار بزرگ‌تر شده‌اند.
-  [جمله 4] من امروز ساعت <NUM>:<NUM> به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم…
-  [جمله 5] برای ارتباط با <USER> به آدرس <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید.
-  [جمله 6] کشیده نویسی و نویسه‌های نامرئی نیز حذف می‌شوند.
+  [جمله 3] این یک متن آزمایشی در حوزه پردازش زبان طبیعی است.
+  [جمله 4] من امروز به دانشگاه می‌روم و کتاب‌ها را مطالعه می‌کنم!
+  [جمله 5] کلمه کتاب با کتاب یا کتاب‌ها پس از نرمال سازی یکدست می‌شوند…
+  [جمله 6] نرخ رشد مدل <NUM> درصد گزارش شده است.
+  [جمله 7] برای ارتباط با <USER> به <URL> یا ایمیل <EMAIL> پیام دهید یا با شماره <PHONE> تماس بگیرید.
+  [جمله 8] کشیده نویسی و نویسههای نامرئی نیز برطرف شوند.
+  توکن‌ها: [ سلام | به | همگی | 😍 | ! | حال | شما | چطوره | ؟ | این | یک | متن | … ]
 
-=== ۴. توکنایزیشن در سطح واژه (Word Tokenization: 73 توکن) ===
-['سلام', 'به', 'همگی', '😍', '!', 'حال', 'شما', 'چطوره', '؟', ...]
+=== ۵. حذف ایست‌واژه‌ها (Stopwords Removal: 80 --> 45 توکن) ===
+  باقی‌مانده: [ سلام | 😍 | حال | چطوره | متن | آزمایشی | حوزه | پردازش | زبان | طبیعی | امروز | دانشگاه | … ]
+  حذف‌شده (35): .(4)  به(3)  با(3)  یا(3)  !(2)  است(2)  و(2)  همگی  شما  ؟  این  یک  در  من  را  پس  از  می‌شوند  …  شده  برای  نیز  شوند
 
-=== ۵. آمار متن (Token / Type) و تست کیفیت ===
-• تعداد کل توکن‌ها (Tokens)     : 69 (با split ساده)  -->  73 (توکنایزر دقیق)
-• اندازه واژگان یکتا (Types/V) : 61  -->  62
-• تست Idempotency              : ✅ موفق
+=== ۶. ریشه‌یابی و بن‌واژه‌یابی (Stemming / Lemmatization) ===
+  نگاشت واژه‌ها (واژه --> Stem | Lemma):
+    می‌روم  -->  رو | رفتن
+    کتاب‌ها  -->  کتاب | کتاب
+    می‌کنم  -->  کن | کردن
+    دهید  -->  دهید | دادن
+    بگیرید  -->  بگیرید | گرفتن
+    کشیده  -->  کشیده | کشیدن
+    نویسههای  -->  نویسه | نویسه
+  خروجی نهایی (Lemmas): [ سلام | 😍 | حال | چطوره | متن | آزمایشی | حوزه | پردازش | زبان | طبیعی | امروز | دانشگاه | … ]
+
+=== آمار هر مرحله (Tokens / Types) و تست کیفیت ===
+• ۱. متن خام (split ساده)  : 75 توکن / 64 واژه یکتا
+• ۴. توکنایزیشن            : 80 توکن / 66 واژه یکتا
+• ۵. حذف ایست‌واژه‌ها       : 45 توکن / 43 واژه یکتا
+• ۶. ریشه‌یابی (Stem)       : 45 توکن / 42 واژه یکتا
+• ۶. بن‌واژه‌یابی (Lemma)   : 45 توکن / 42 واژه یکتا
+• تست Idempotency (مراحل ۲ و ۳): ✅ موفق
 ```
 
-> **Why do the token counts go up?** The tokenizer splits punctuation (`چطوره؟` → `چطوره`, `؟`) and emoji into separate tokens, while a plain `split()` leaves them attached to words. The gain is cleaner, reusable tokens, not a smaller count.
+> **Why do the token counts go up?** The tokenizer splits punctuation (`چطوره؟` → `چطوره`, `؟`) and emoji into separate tokens, while a plain `split()` leaves them attached to words. The gain is cleaner, reusable tokens, not a smaller count. Stage 5 is where the count drops (80 → 45), and stage 6 merges forms such as `کتاب‌ها` and `کتاب` into one type.
 
 ### Quality Assurance Criteria
 1. **Idempotency:** Enforces `f(f(x)) = f(x)`. Running the cleaning and normalization again on an already processed output returns an identical string. The check is reported on every run (`is_idempotent`) and holds in all four modes. The rules were also stress-tested with 48,000 randomized adversarial inputs across every mode and config combination.
@@ -282,12 +340,15 @@ Every run prints the raw text, the normalized text, sentence and word tokens, an
 ### Known Limitations
 * The suffix rule (`ام`, `ات`, `اش`, `مان`, `تان`, `شان`, …) is a heuristic and may join a rare standalone word to the previous word.
 * Only HTML entities terminated by `;` are decoded (`&amp;` yes, bare `&amp` no).
+* The stage 5–6 word lists are small and rule-based (about 150 stopwords, 46 verbs). Unknown verbs fall back to the stemmer (`نمی‌فهمانم` → `فهمان`), and object pronouns attached to verbs (`دیدمش`) are not analyzed.
+* Homographs can be mislabeled as verbs: `داده` (data) → `دادن`, `کرد` (Kurd) → `کردن`, `دهم` (tenth) → `دادن`.
 * In `topic` mode with `anonymize_pii=False`, an email whose domain is purely numeric (for example `x@ali3.14`) is not idempotent. This was the only failure among the 48,000 random stress inputs.
 
 ---
 
 ## Changelog (Bug Fixes)
 
+* **New: stages 5 and 6.** Stopword removal and stemming/lemmatization, adjusted per mode (`sentiment` keeps negations and punctuation, `ner` skips both stages). Output is now printed stage by stage, with the removed words, a token → stem | lemma mapping, and token/type counts after each stage.
 * **Idempotency:** `<NUM>`, `<URL>`, … placeholders were removed as HTML tags on a second pass. HTML tag matching now skips placeholders and no longer treats `۳ < ۵ > ۲` as a tag.
 * **Repeated characters:** compression no longer runs on digits and punctuation. Previously `۱۰۰۰` became `۱۰` and `...` became `.` (so `…` was never produced).
 * **Word tokenizer:** Persian punctuation is no longer glued to words (`خوبه؟` → `خوبه`, `؟`).
