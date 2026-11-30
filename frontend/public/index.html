@@ -1,9 +1,18 @@
 <!DOCTYPE html>
+<!--
+  index.html is the single-page layout (skeleton) of our NLP workbench.
+  - Default language is Persian ("fa") and right-to-left ("rtl").
+  - `data-theme="light"` gets toggled to `"dark"` when the user clicks the moon/sun button.
+  - Elements with `data-i18n="..."` automatically swap text when switching between FA and EN.
+-->
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Persian NLP Cleaning &amp; Normalization Workbench</title>
+
+  <!-- Load Vazirmatn (for crisp Persian letters), Inter, and JetBrains Mono if online;
+       if offline, styles.css smoothly falls back to local system fonts. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -14,7 +23,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Bar -->
+    <!-- Top Header Bar: Logo, live API indicator, Swagger docs link, and UI toggles -->
     <header class="topbar">
       <div class="topbar-brand">
         <div class="brand-logo" aria-hidden="true">
@@ -31,6 +40,7 @@
       </div>
 
       <div class="topbar-actions">
+        <!-- Green/Red pill updated by main.js after calling /api/health -->
         <span id="health-pill" class="status-pill status-checking" title="API Status">
           <span class="status-dot"></span>
           <span id="health-text" data-i18n="statusChecking">در حال اتصال…</span>
@@ -40,6 +50,7 @@
           <span>API Docs</span>
         </a>
 
+        <!-- ZWNJ (\u200c) is normally invisible! This button shows a tiny colored dot wherever ZWNJ exists -->
         <button id="zwnj-toggle-btn" type="button" class="btn btn-ghost btn-sm toggle-pill active" aria-pressed="true">
           <span class="zwnj-marker-sample">·</span>
           <span data-i18n="showZwnj">نمایش نیم‌فاصله</span>
@@ -55,15 +66,17 @@
       </div>
     </header>
 
-    <!-- Main Workbench Grid -->
+    <!-- Main Two-Column Grid: Sidebar on the start side + Workspace on the main side -->
     <div class="workbench">
       <!-- Sidebar Controls -->
       <aside class="sidebar">
+        <!-- Radio-button cards for general / sentiment / topic / ner (filled dynamically from /api/metadata) -->
         <section class="card sidebar-card">
           <h2 class="card-heading" data-i18n="modeHeading">حالت پردازش (Task Mode)</h2>
           <div id="mode-selector" class="mode-list" role="radiogroup" aria-label="Task Mode"></div>
         </section>
 
+        <!-- Pipeline config checkboxes, including API-only options not available in CLI -->
         <section class="card sidebar-card">
           <h2 class="card-heading" data-i18n="optionsHeading">تنظیمات خط لوله</h2>
           <div class="toggle-group">
@@ -93,11 +106,13 @@
           </div>
         </section>
 
+        <!-- One-click sample texts (Benchmark, Sentiment, Topic, NER) -->
         <section class="card sidebar-card">
           <h2 class="card-heading" data-i18n="presetsHeading">متن‌های نمونه</h2>
           <div id="preset-buttons" class="preset-grid"></div>
         </section>
 
+        <!-- Export buttons + loaded dictionary counts -->
         <section class="card sidebar-card">
           <h2 class="card-heading" data-i18n="exportHeading">خروجی و واژه‌نامه</h2>
           <div class="export-actions">
@@ -114,11 +129,12 @@
 
       <!-- Main Workspace -->
       <main class="workspace">
-        <!-- Input Editor -->
+        <!-- Stage 1: Raw Input Text Box -->
         <section class="card editor-card">
           <div class="editor-header">
             <div class="editor-title-row">
               <h2 class="card-heading" data-i18n="inputHeading">۱. متن خام ورودی (Raw Input)</h2>
+              <!-- Mini pills showing detected Arabic letters, diacritics, and invisible characters -->
               <div id="input-noise-badges" class="noise-badges"></div>
             </div>
             <div class="editor-tools">
@@ -130,6 +146,7 @@
             </div>
           </div>
 
+          <!-- Always keep dir="rtl" on the Persian input box even if UI language is switched to EN -->
           <textarea
             id="raw-input"
             class="raw-textarea"
@@ -158,13 +175,13 @@
           </div>
         </section>
 
-        <!-- Error Banner -->
+        <!-- Error Banner (hidden unless a request fails) -->
         <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
 
-        <!-- KPI Strip -->
+        <!-- 4 Summary KPI Cards (Token Flow, Vocab Compression, Sentences, Idempotency) -->
         <section id="kpi-strip" class="kpi-strip"></section>
 
-        <!-- View Tabs -->
+        <!-- View Tabs: switch between the 4 main inspection modes -->
         <div class="tabs-bar" role="tablist">
           <button type="button" class="tab-btn active" data-tab="stages" role="tab" aria-selected="true" data-i18n="tabStages">مراحل شش‌گانه و شواهد</button>
           <button type="button" class="tab-btn" data-tab="tokens" role="tab" aria-selected="false" data-i18n="tabTokens">جدول توکن‌ها و آمار</button>
@@ -172,7 +189,7 @@
           <button type="button" class="tab-btn" data-tab="tools" role="tab" aria-selected="false" data-i18n="tabTools">تحلیل تکی و پردازش دسته‌ای</button>
         </div>
 
-        <!-- Tab Panels -->
+        <!-- Tab Panels (populated dynamically by renderers.js) -->
         <section id="panel-stages" class="tab-panel active"></section>
         <section id="panel-tokens" class="tab-panel"></section>
         <section id="panel-compare" class="tab-panel"></section>
@@ -181,9 +198,10 @@
     </div>
   </div>
 
-  <!-- Toast notification -->
+  <!-- Short popup toast shown at bottom corner after copying text -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- `type="module"` lets our JS files use clean ES6 `import` / `export` without any bundler -->
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

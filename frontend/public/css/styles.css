@@ -1,3 +1,13 @@
+/*
+ * styles.css controls the entire look, spacing, colors, and dark/light themes.
+ *
+ * Notice we use CSS Variables (--bg, --surface, --text, etc.) inside `:root`:
+ * - That way, switching to Dark Mode only needs changing `data-theme="dark"` on <html>,
+ *   and every card, border, and badge automatically switches color!
+ * - We also use logical properties like `text-align: start` and `margin-inline-start`
+ *   so switching between Persian (RTL) and English (LTR) flips alignment automatically.
+ */
+
 :root {
   --bg: #f4f6fb;
   --surface: #ffffff;
@@ -9,6 +19,7 @@
   --text-muted: #475569;
   --text-subtle: #64748b;
 
+  /* Accent colors for buttons, status pills, ZWNJ markers, and token kinds */
   --primary: #4338ca;
   --primary-hover: #3730a3;
   --primary-soft: rgba(67, 56, 202, 0.1);
@@ -37,6 +48,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Dark theme overrides just the color variables above */
 html[data-theme="dark"] {
   --bg: #0b1120;
   --surface: #111827;
@@ -71,6 +83,7 @@ html[data-theme="dark"] {
   --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
+/* Include padding and border inside width/height calculations everywhere */
 *,
 *::before,
 *::after {
@@ -92,7 +105,7 @@ body {
   padding: 16px 20px 44px;
 }
 
-/* Topbar */
+/* Top navigation bar */
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -144,6 +157,7 @@ body {
   gap: 8px;
 }
 
+/* API Health Badge */
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -184,7 +198,7 @@ body {
   background: var(--rose);
 }
 
-/* Buttons */
+/* Reusable Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -256,7 +270,7 @@ body {
   color: var(--amber);
 }
 
-/* Workbench Layout */
+/* Main Desktop Grid: 310px sidebar + flexible main area (`minmax(0, 1fr)` prevents wide tables from overflowing!) */
 .workbench {
   display: grid;
   grid-template-columns: 310px minmax(0, 1fr);
@@ -264,6 +278,7 @@ body {
   align-items: start;
 }
 
+/* Stack sidebar above workspace on tablets/phones */
 @media (max-width: 1024px) {
   .workbench {
     grid-template-columns: 1fr;
@@ -302,7 +317,7 @@ body {
   gap: 8px;
 }
 
-/* Mode Selector */
+/* Mode Selector Cards */
 .mode-list {
   display: flex;
   flex-direction: column;
@@ -365,7 +380,7 @@ body {
   line-height: 1.45;
 }
 
-/* Switches */
+/* Toggle Checkboxes */
 .toggle-group {
   display: flex;
   flex-direction: column;
@@ -406,7 +421,7 @@ body {
   flex-shrink: 0;
 }
 
-/* Presets */
+/* Sample Preset Buttons */
 .preset-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -445,7 +460,7 @@ body {
   padding: 1px 6px;
 }
 
-/* Export & Lexicon */
+/* Export & Lexicon Box */
 .export-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -477,7 +492,7 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Editor Card */
+/* Raw Input Editor */
 .editor-header {
   display: flex;
   flex-wrap: wrap;
@@ -577,7 +592,7 @@ body {
   gap: 8px;
 }
 
-/* KPI Strip */
+/* 4-Card Summary KPI Strip */
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -648,7 +663,7 @@ body {
   color: var(--sky);
 }
 
-/* Tabs */
+/* View Tabs */
 .tabs-bar {
   display: flex;
   flex-wrap: wrap;
@@ -693,7 +708,7 @@ body {
   display: flex;
 }
 
-/* Stage Cards */
+/* Pipeline Stage Cards */
 .stage-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -752,6 +767,7 @@ body {
   gap: 12px;
 }
 
+/* Output boxes always stay RTL since they display Persian text */
 .text-output-box {
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -765,7 +781,7 @@ body {
   text-align: right;
 }
 
-/* ZWNJ visual indicator */
+/* Visible amber marker replacing invisible \u200c (ZWNJ) when Visualize ZWNJ is enabled */
 .zwnj-dot,
 .zwnj-marker-sample {
   display: inline-flex;
@@ -785,7 +801,7 @@ body {
   line-height: 1;
 }
 
-/* Audit Block */
+/* Audit & Evidence Rule Grid */
 .audit-box {
   border-top: 1px dashed var(--border);
   padding-top: 12px;
@@ -871,7 +887,7 @@ body {
   font-style: italic;
 }
 
-/* Sentences & Token Clouds */
+/* Sentences & Color-Coded Token Chips */
 .sentence-list {
   display: flex;
   flex-direction: column;
@@ -995,7 +1011,7 @@ body {
   border-radius: 3px;
 }
 
-/* Tables */
+/* Data Tables */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1042,7 +1058,7 @@ body {
   unicode-bidi: plaintext;
 }
 
-/* Funnel / Reduction Bars */
+/* Stage Reduction Funnel Bars */
 .funnel-list {
   display: flex;
   flex-direction: column;
@@ -1135,7 +1151,7 @@ body {
   color: var(--primary);
 }
 
-/* Compare Grid */
+/* 4-Mode Side-by-Side Comparison Grid */
 .compare-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1163,7 +1179,7 @@ body {
   box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
-/* Tools Layout */
+/* Tools Tab */
 .tools-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1205,7 +1221,7 @@ body {
   font-weight: 700;
 }
 
-/* Alerts & Toast */
+/* Alerts & Copy Toast */
 .alert {
   padding: 11px 14px;
   border-radius: var(--radius-sm);

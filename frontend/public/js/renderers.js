@@ -1,7 +1,21 @@
+/**
+ * renderers.js builds all visual cards, token chips, charts, and tables safely.
+ *
+ * VERY IMPORTANT SECURITY & CORRECTNESS RULE:
+ * Notice we NEVER build UI strings with `innerHTML` on user text!
+ * Why? Because NLP inputs often contain HTML tags like `<p>`, `<script>`, or placeholders
+ * like `<NUM>` and `<URL>`. If we used `innerHTML`, `<URL>` would vanish like an unknown
+ * HTML tag and `<script>` could run code (an XSS bug).
+ * By using `document.createTextNode(...)` inside our `el()` helper, `<NUM>` and `<p>`
+ * always render literally and 100% safely!
+ */
+
 import { t } from "./i18n.js";
 
+// Unicode Zero-Width Non-Joiner (نیم‌فاصله) used in Persian words like کتاب‌ها and می‌روم.
 const ZWNJ = "\u200c";
 
+/** Tiny DOM builder helper: creates `<tag>`, sets attributes/events, and appends safe child nodes. */
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   for (const [key, val] of Object.entries(attrs)) {
@@ -13,6 +27,7 @@ export function el(tag, attrs = {}, children = []) {
         node.dataset[dk] = String(dv);
       }
     } else if (key.startsWith("on") && typeof val === "function") {
+      // Convert e.g. `onClick` -> `addEventListener("click", val)`
       node.addEventListener(key.slice(2).toLowerCase(), val);
     } else {
       node.setAttribute(key, String(val));
@@ -30,6 +45,11 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/**
+ * Append text to a container while optionally highlighting hidden ZWNJ (\u200c) characters.
+ * Instead of modifying the underlying data string, we split by `\u200c` only when drawing
+ * on screen—so copying text still copies real invisible `\u200c`!
+ */
 export function appendZwnjText(container, text, showZwnj) {
   const str = String(text ?? "");
   if (!showZwnj || !str.includes(ZWNJ)) {
@@ -42,10 +62,14 @@ export function appendZwnjText(container, text, showZwnj) {
       container.appendChild(document.createTextNode(part));
     }
     if (idx < parts.length - 1) {
-      const marker = el("span", {
-        className: "zwnj-dot",
-        title: "ZWNJ (U+200C / نیم‌فاصله)",
-      }, "·");
+      const marker = el(
+        "span",
+        {
+          className: "zwnj-dot",
+          title: "ZWNJ (U+200C / نیم‌فاصله)",
+        },
+        "·"
+      );
       container.appendChild(marker);
     }
   });
@@ -57,6 +81,7 @@ function makeZwnjSpan(text, showZwnj, className = "") {
   return span;
 }
 
+/** Render mini diagnostic pills above the editor (ZWNJ count, Arabic letters, diacritics, fake ZWNJs). */
 export function renderNoiseBadges(container, result, lang) {
   container.replaceChildren();
   if (!result?.ui_meta) return;
@@ -81,6 +106,7 @@ export function renderNoiseBadges(container, result, lang) {
   }
 }
 
+/** Render the 4 top KPI summary cards (tokens, vocab compression, sentence count, idempotency). */
 export function renderKpiStrip(container, result, lang) {
   container.replaceChildren();
   if (!result) return;
@@ -136,6 +162,7 @@ export function renderKpiStrip(container, result, lang) {
   }
 }
 
+/** Render the Audit & Evidence cards under Stages 2 and 3 showing which rules fired and why. */
 function renderAuditSection(auditEntries, stage, lang, showZwnj) {
   const entries = (auditEntries || []).filter((e) => e.stage === stage);
   const box = el("div", { className: "audit-box" });
@@ -170,6 +197,7 @@ function renderAuditSection(auditEntries, stage, lang, showZwnj) {
         );
       }
     } else {
+      // Sensitive rules (emails, phones, @mentions) leave examples empty on purpose for privacy.
       exList.appendChild(el("div", { className: "ex-privacy" }, t("piiHiddenNotice", lang)));
     }
     card.appendChild(exList);
@@ -192,20 +220,19 @@ function createCopyBtn(textToCopy, onCopy, lang) {
   );
 }
 
+/** Build a clickable token chip; clicking any token anywhere jumps straight to the Token Inspector. */
 function makeTokenChip(token, kind, showZwnj, onInspectToken, extraClass = "") {
-  const chip = el(
-    "button",
-    {
-      type: "button",
-      className: `token-chip kind-${kind} ${extraClass}`.trim(),
-      title: `${kind} — click to inspect`,
-      onClick: () => onInspectToken(token),
-    }
-  );
+  const chip = el("button", {
+    type: "button",
+    className: `token-chip kind-${kind} ${extraClass}`.trim(),
+    title: `${kind} — click to inspect`,
+    onClick: () => onInspectToken(token),
+  });
   appendZwnjText(chip, token, showZwnj);
   return chip;
 }
 
+/** Tab 1: Render Stages 2 through 6 vertically so you can trace every step of the NLP pipeline. */
 export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, onInspectToken }) {
   container.replaceChildren();
   if (!result) return;
@@ -214,7 +241,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
   const meta = result.ui_meta;
   const isNer = result.mode === "ner";
 
-  // Stage 2: Cleaning
+  // Stage 2: Cleaning (HTML tags, invisible chars, PII, URLs, hashtags)
   const cleanBox = el("div", { className: "text-output-box" });
   appendZwnjText(cleanBox, meta.cleaned_display, showZwnj);
   container.appendChild(
@@ -235,7 +262,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
     ])
   );
 
-  // Stage 3: Normalization
+  // Stage 3: Normalization (NFKC, Persian letters/digits, repeats, ZWNJ spacing, punctuation)
   const normBox = el("div", { className: "text-output-box" });
   appendZwnjText(normBox, result.normalized_text, showZwnj);
   container.appendChild(
@@ -261,7 +288,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
     ])
   );
 
-  // Stage 4: Tokenization
+  // Stage 4: Tokenization (Sentences + full list of color-coded Word Tokens)
   const sentencesWrap = el("div", { className: "sentence-list" });
   result.sentences.forEach((sent, idx) => {
     const sentTokens = result.tokens_per_sentence?.[idx] || [];
@@ -307,7 +334,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
     ])
   );
 
-  // Stage 5: Stopword Removal
+  // Stage 5: Stopword Removal (skipped in NER mode)
   const stage5Body = el("div", { className: "stage-body" });
   if (isNer) {
     stage5Body.appendChild(el("div", { className: "alert alert-info" }, t("nerSkipStage5", lang)));
@@ -353,7 +380,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
     ])
   );
 
-  // Stage 6: Stemming & Lemmatization
+  // Stage 6: Stemming & Lemmatization (also skipped in NER mode)
   const stage6Body = el("div", { className: "stage-body" });
   if (isNer) {
     stage6Body.appendChild(el("div", { className: "alert alert-info" }, t("nerSkipStage6", lang)));
@@ -369,6 +396,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
           el("td", { className: "rtl-cell" }, makeZwnjSpan(m.stem, showZwnj)),
           el("td", { className: "rtl-cell" }, [
             makeZwnjSpan(m.lemma, showZwnj),
+            // Highlight words where dictionary lemmatization improved upon rule-based stemming!
             m.stem_differs_from_lemma
               ? el("span", { className: "delta-pill delta-neutral", style: "margin-inline-start:6px" }, "Dict")
               : null,
@@ -425,6 +453,7 @@ export function renderStagesPanel(container, result, { lang, showZwnj, onCopy, o
   );
 }
 
+/** Tab 2: Render the Token/Vocabulary reduction bar chart + searchable/filterable token table. */
 export function renderTokensPanel(container, result, state, handlers) {
   container.replaceChildren();
   if (!result) return;
@@ -432,7 +461,7 @@ export function renderTokensPanel(container, result, state, handlers) {
   const st = result.stats;
   const meta = result.ui_meta;
 
-  // Analytics Funnel Card
+  // 1. Reduction Bar Chart across stages (blue = total tokens, green = unique vocabulary types)
   const maxTokens = Math.max(st.raw_token_count, st.final_token_count, 1);
   const maxVocab = Math.max(st.raw_vocab_size, st.final_vocab_size, 1);
   const stages = [
@@ -469,7 +498,7 @@ export function renderTokensPanel(container, result, state, handlers) {
     ])
   );
 
-  // Filterable Token Table
+  // 2. Filterable Token Table
   const filters = [
     { id: "all", label: t("filterAll", lang) },
     { id: "kept", label: t("filterKept", lang) },
@@ -565,6 +594,7 @@ export function renderTokensPanel(container, result, state, handlers) {
   );
 }
 
+/** Tab 3: Render a 2x2 comparison grid showing how general, sentiment, topic, and ner differ. */
 export function renderComparePanel(container, compareData, activeMode, { lang, showZwnj, onSelectMode, onCopy }) {
   container.replaceChildren();
   if (!compareData) {
@@ -628,6 +658,7 @@ export function renderComparePanel(container, compareData, activeMode, { lang, s
   container.appendChild(grid);
 }
 
+/** Tab 4: Render the Single-Token Inspector and Multi-Document Batch Corpus Processor. */
 export function renderToolsPanel(container, state, handlers) {
   container.replaceChildren();
   const { lang, showZwnj, tokenInspectInput, tokenInspectResult, batchTextInput, batchColumn, batchResult } = state;
@@ -708,7 +739,7 @@ export function renderToolsPanel(container, state, handlers) {
     inspectorCard.appendChild(statsGrid);
   }
 
-  // 2. Batch Processor
+  // 2. Batch / Corpus File Processor
   const batchTextarea = el("textarea", {
     id: "batch-textarea",
     className: "raw-textarea",
@@ -734,6 +765,7 @@ export function renderToolsPanel(container, state, handlers) {
     onChange: (e) => {
       const file = e.target.files?.[0];
       if (file) handlers.onBatchUpload(file);
+      // Clear file input value so selecting the same file twice still fires `change`.
       e.target.value = "";
     },
   });
@@ -819,6 +851,7 @@ export function renderToolsPanel(container, state, handlers) {
     }
 
     const docTbody = el("tbody");
+    // Cap table preview at 100 rows in the browser so huge files stay snappy (CSV/JSON export still includes all!).
     for (const doc of (batchResult.documents || []).slice(0, 100)) {
       docTbody.appendChild(
         el("tr", {}, [

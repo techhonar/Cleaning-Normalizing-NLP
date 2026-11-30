@@ -1,3 +1,10 @@
+/**
+ * main.js is the conductor of the frontend app:
+ *   1. Keeps one central `state` object (selected mode, theme, language, API results).
+ *   2. Hooks up button clicks, toggles, file uploads, and live typing.
+ *   3. Calls api.js to get data from FastAPI, then asks renderers.js to draw the UI.
+ */
+
 import {
   checkHealth,
   downloadBatchExport,
@@ -20,6 +27,8 @@ import {
   renderToolsPanel,
 } from "./renderers.js";
 
+// Single source of truth for everything happening in the UI right now.
+// User preferences (language, dark mode, ZWNJ markers) are saved in localStorage so refreshing remembers them.
 const state = {
   lang: localStorage.getItem("nlp_lang") || "fa",
   theme: localStorage.getItem("nlp_theme") || "light",
@@ -43,6 +52,7 @@ const state = {
   batchResult: null,
 };
 
+// Grab references to fixed HTML elements once on startup.
 const dom = {
   healthPill: document.getElementById("health-pill"),
   healthText: document.getElementById("health-text"),
@@ -78,6 +88,7 @@ const dom = {
 let debounceTimer = null;
 let toastTimer = null;
 
+/** Flash a temporary confirmation message at the bottom corner (auto-hides after 2.2s). */
 function showToast(message) {
   dom.toast.textContent = message;
   dom.toast.classList.remove("hidden");
@@ -85,6 +96,7 @@ function showToast(message) {
   toastTimer = setTimeout(() => dom.toast.classList.add("hidden"), 2200);
 }
 
+/** Display or clear the red error banner above the results. */
 function showError(message) {
   if (!message) {
     dom.errorBanner.textContent = "";
@@ -146,6 +158,7 @@ function updateRawCounter() {
   dom.rawCharCounter.textContent = `${txt.length} ${t("chars", state.lang)} • ${words} ${t("wordsRaw", state.lang)}`;
 }
 
+/** Build the sidebar Task Mode radio cards, Preset Sample buttons, and Lexicon counts. */
 function renderSidebarMetadata() {
   if (!state.metadata) return;
   dom.modeSelector.replaceChildren();
@@ -236,6 +249,7 @@ function switchTab(tabId) {
   }
 }
 
+/** Query /api/token for any clicked or typed word and jump to the Token Inspector tab. */
 async function inspectTokenAndJump(token) {
   const cleanTok = String(token || "").trim();
   if (!cleanTok) return;
@@ -255,6 +269,11 @@ async function inspectTokenAndJump(token) {
   }
 }
 
+/**
+ * Re-render the Token Table tab without kicking the user's cursor out of the search box!
+ * Because `replaceChildren()` removes and recreates the `<input>`, we remember the cursor
+ * position beforehand and restore focus right after rendering.
+ */
 function renderTokensPreservingSearchFocus() {
   const activeEl = document.activeElement;
   const wasSearch = activeEl?.id === "token-search-input";
@@ -288,6 +307,7 @@ function renderTools() {
   renderToolsPanel(dom.panelTools, state, {
     onInspectToken: inspectTokenAndJump,
     onBatchTextChange: (val) => {
+      // Save text silently in state without re-rendering so typing stays smooth.
       state.batchTextInput = val;
     },
     onBatchColumnChange: (val) => {
@@ -420,6 +440,7 @@ async function executeCompare() {
   }
 }
 
+/** Attach DOM event listeners to buttons, checkboxes, tabs, and the text editor. */
 function bindEvents() {
   dom.zwnjToggleBtn.addEventListener("click", () => {
     state.showZwnj = !state.showZwnj;
@@ -454,6 +475,8 @@ function bindEvents() {
     state.autoRun = dom.optAutoRun.checked;
   });
 
+  // Debouncing: wait 280ms after the user pauses typing before calling the API,
+  // so we don't spam the backend on every single keystroke!
   dom.rawInput.addEventListener("input", () => {
     updateRawCounter();
     if (!state.autoRun) return;
@@ -516,6 +539,7 @@ function bindEvents() {
   }
 }
 
+/** Boot sequence when the page first opens. */
 async function init() {
   applyTheme();
   applyZwnjButton();
@@ -523,6 +547,7 @@ async function init() {
   dom.langToggleLabel.textContent = state.lang === "fa" ? "EN" : "فا";
   bindEvents();
 
+  // 1. Check that the backend API container is awake and reachable.
   try {
     await checkHealth();
     state.healthStatus = "ok";
@@ -534,6 +559,7 @@ async function init() {
     return;
   }
 
+  // 2. Load presets/modes, prefill the benchmark sample, and run the first pass automatically.
   try {
     state.metadata = await fetchMetadata();
     renderSidebarMetadata();
@@ -543,6 +569,7 @@ async function init() {
     }
     updateRawCounter();
     await executePipeline();
+    // Pre-populate the Token Inspector with an interesting negative sentiment verb example.
     state.tokenInspectResult = await inspectSingleToken({
       token: state.tokenInspectInput,
       task_mode: "sentiment",

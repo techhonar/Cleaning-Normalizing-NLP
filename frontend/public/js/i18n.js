@@ -1,3 +1,9 @@
+/**
+ * i18n.js ("internationalization") stores all Persian (fa) and English (en) UI labels.
+ * Keeping every visible string in one dictionary lets the whole website flip
+ * cleanly between RTL Persian and LTR English with a single button click.
+ */
+
 export const TRANSLATIONS = {
   fa: {
     appTitle: "میزکار پیش‌پردازش متن فارسی",
@@ -191,10 +197,12 @@ export const TRANSLATIONS = {
   },
 };
 
+/** Look up a translation key for the current language (falls back to English if missing). */
 export function t(key, lang = "fa") {
   return TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
 }
 
+/** Update page direction (RTL/LTR) and every HTML tag that has a `data-i18n` attribute. */
 export function applyStaticTranslations(lang) {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";

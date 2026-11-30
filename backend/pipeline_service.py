@@ -1,7 +1,11 @@
 """
 Service layer wrapping Cleaning&Normalizing.py for the Web UI and REST API.
-Uses only Python standard library modules so it can be unit-tested independently
-of web framework dependencies.
+
+Think of this file as the "bridge" between the web server (app.py) and the core
+Persian NLP script (Cleaning&Normalizing.py).
+We deliberately use ONLY Python's built-in standard library here (no FastAPI imports),
+so we can run all unit tests directly with `python3 -m unittest` without needing
+any extra packages installed.
 """
 
 from __future__ import annotations
@@ -13,15 +17,17 @@ import json
 import os
 import re
 import sys
-import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+# Safety limits so nobody accidentally freezes the server with a 100 MB paste.
 MAX_TEXT_LENGTH = 500_000
 MAX_BATCH_ITEMS = 1_000
 
+# Descriptions for each of the 4 NLP task modes shown in the UI sidebar.
+# Each dictionary holds both English and Persian labels plus short behavior flags.
 MODE_METADATA: Dict[str, Dict[str, Any]] = {
     "general": {
         "id": "general",
@@ -77,6 +83,9 @@ MODE_METADATA: Dict[str, Dict[str, Any]] = {
     },
 }
 
+# Ready-to-click sample texts so anyone opening the UI can test every mode immediately.
+# Notice the benchmark sample includes HTML tags, fake ZWNJs (\u200e), invisible chars (\u200b),
+# repeated letters, URLs, emails, phone numbers, @mentions, and #hashtags!
 PRESET_SAMPLES: List[Dict[str, str]] = [
     {
         "id": "benchmark",
@@ -126,10 +135,13 @@ PRESET_SAMPLES: List[Dict[str, str]] = [
     },
 ]
 
+# Regex matching non-Persian Arabic letter variants (ي, ى, ك, ة, أ, إ, ٱ)
+# so the UI can show how many Arabic glyphs were spotted in the raw input.
 ARABIC_VARIANTS_RE = re.compile(r"[\u064A\u0649\u0643\u0629\u0623\u0625\u0671]")
 
 
 def _resolve_pipeline_path() -> Path:
+    """Find Cleaning&Normalizing.py on disk (via env var or standard project locations)."""
     env_path = os.environ.get("NLP_PIPELINE_PATH")
     if env_path:
         path = Path(env_path)
@@ -147,15 +159,25 @@ def _resolve_pipeline_path() -> Path:
     raise FileNotFoundError("Could not locate Cleaning&Normalizing.py")
 
 
+# @lru_cache(maxsize=1) remembers the loaded module after the first call,
+# so we don't re-read and re-compile Cleaning&Normalizing.py on every HTTP request!
 @lru_cache(maxsize=1)
 def load_pipeline_module() -> Any:
-    """Dynamically load Cleaning&Normalizing.py (contains '&' in filename)."""
+    """
+    Dynamically load Cleaning&Normalizing.py.
+
+    Why can't we just write `import Cleaning&Normalizing`?
+    Because Python module names cannot contain `&`! Using `importlib.util` lets us
+    load the exact original file without renaming or duplicating it.
+    """
     module_path = _resolve_pipeline_path()
     module_name = "cleaning_normalizing"
     spec = importlib.util.spec_from_file_location(module_name, str(module_path))
     if spec is None or spec.loader is None:
         raise ImportError(f"Failed to create module spec for {module_path}")
     module = importlib.util.module_from_spec(spec)
+    # Register the module in sys.modules BEFORE executing it!
+    # Python's @dataclass decorator looks up cls.__module__ inside sys.modules.
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
@@ -166,6 +188,7 @@ def create_pipeline(
     use_placeholders: bool = True,
     anonymize_pii: bool = True,
 ) -> Tuple[Any, Any]:
+    """Build a PipelineConfig + PersianNLPPipeline instance for the given settings."""
     mod = load_pipeline_module()
     config = mod.PipelineConfig(
         task_mode=task_mode,
@@ -176,7 +199,10 @@ def create_pipeline(
 
 
 def classify_token(token: str, mod: Any, pipeline: Any) -> str:
-    """Classify a token for UI color-coding and filtering."""
+    """
+    Label each token with a category name so the UI can color-code token pills.
+    For example: <NUM> gets a blue badge, ZWNJ words get amber, emojis stand out, etc.
+    """
     placeholders = {f"<{name}>" for name in mod.PLACEHOLDER_NAMES}
     if token in placeholders:
         return "placeholder"
@@ -199,8 +225,13 @@ def _compute_diagnostics(
     mod: Any,
     pipeline: Any,
 ) -> Dict[str, Any]:
+    """
+    Calculate extra UI stats (percentages, hidden-character counts, token types, etc.)
+    without mutating the original `result` dictionary returned by Cleaning&Normalizing.py.
+    """
     stats = result["stats"]
     raw_vocab = stats["raw_vocab_size"]
+    # In NER mode, stages 5 & 6 are skipped, so final unique words come from final_vocab_size.
     final_vocab = (
         stats["final_vocab_size"]
         if result["mode"] == "ner"
@@ -219,11 +250,14 @@ def _compute_diagnostics(
         else 0.0
     )
 
+    # Group duplicate removed words with their frequency (e.g., "." appeared 4 times).
     removed_summary = [
         {"token": token, "count": count}
         for token, count in Counter(result["removed_stopwords"]).most_common()
     ]
 
+    # Collect unique words whose stem or lemma actually changed in Stage 6,
+    # keeping their original order of appearance using a `seen_triples` set.
     triples = zip(result["content_tokens"], result["stems"], result["lemmas"])
     seen_triples = set()
     changed_mappings: List[Dict[str, Any]] = []
@@ -247,6 +281,8 @@ def _compute_diagnostics(
         classify_token(row["token"], mod, pipeline) for row in result["token_table"]
     ]
 
+    # Notice we only compute *counts* of noise/invisible characters here (never PII strings!),
+    # preserving the pipeline's privacy guarantee.
     return {
         "cleaned_display": " ".join(result["cleaned_text"].split()),
         "raw_char_count": len(raw_text),
@@ -271,7 +307,7 @@ def process_text(
     use_placeholders: bool = True,
     anonymize_pii: bool = True,
 ) -> Dict[str, Any]:
-    """Run the 6-stage pipeline and enrich with non-breaking UI diagnostics."""
+    """Run the full 6-stage pipeline on one text and attach `ui_meta` for the frontend."""
     if len(text) > MAX_TEXT_LENGTH:
         raise ValueError(
             f"Input text exceeds maximum length of {MAX_TEXT_LENGTH:,} characters."
@@ -297,7 +333,7 @@ def compare_modes(
     use_placeholders: bool = True,
     anonymize_pii: bool = True,
 ) -> Dict[str, Any]:
-    """Process the same input across all four task modes for side-by-side comparison."""
+    """Run the same input text through all 4 modes so the UI can show them side-by-side."""
     if len(text) > MAX_TEXT_LENGTH:
         raise ValueError(
             f"Input text exceeds maximum length of {MAX_TEXT_LENGTH:,} characters."
@@ -327,7 +363,11 @@ def inspect_token(
     use_placeholders: bool = True,
     anonymize_pii: bool = True,
 ) -> Dict[str, Any]:
-    """Inspect a single token through normalization, stopword check, stemming, and lemmatization."""
+    """
+    Deep-inspect a single word or token.
+    Runs it through cleaning, normalization, stopword check, stemming, lemmatization,
+    and checks whether it matched a verb stem or irregular broken plural dictionary!
+    """
     raw = token.strip()
     mod, pipeline = create_pipeline(
         task_mode=task_mode,
@@ -400,8 +440,11 @@ def build_export_bytes(
     anonymize_pii: bool = True,
 ) -> Tuple[bytes, str, str]:
     """
-    Generate JSON or UTF-8-BOM CSV matching Cleaning&Normalizing.py's export_result().
-    Returns (content_bytes, media_type, filename).
+    Build downloadable .json or .csv bytes in memory (matching Cleaning&Normalizing.py's export_result).
+
+    Returns (file_bytes, content_type, download_filename).
+    Note: CSV uses "utf-8-sig" (UTF-8 with BOM) so Microsoft Excel opens Persian text
+    properly instead of displaying garbled characters!
     """
     fmt_clean = fmt.lower().lstrip(".")
     if fmt_clean not in ("json", "csv"):
@@ -418,6 +461,7 @@ def build_export_bytes(
         body = json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8")
         return body, "application/json; charset=utf-8", f"nlp-{task_mode}-result.json"
 
+    # io.StringIO lets csv.DictWriter write into memory instead of a temporary file on disk.
     buf = io.StringIO()
     writer = csv.DictWriter(
         buf, fieldnames=["position", "token", "removed", "stem", "lemma"]
@@ -434,7 +478,10 @@ def process_batch(
     use_placeholders: bool = True,
     anonymize_pii: bool = True,
 ) -> Dict[str, Any]:
-    """Process multiple documents and compute corpus-wide statistics."""
+    """
+    Process a whole list of documents at once and calculate corpus-wide statistics
+    (total unique words before vs after, most common lemmas, and most triggered rules).
+    """
     if len(items) > MAX_BATCH_ITEMS:
         raise ValueError(
             f"Batch size {len(items)} exceeds limit of {MAX_BATCH_ITEMS} items."
@@ -535,8 +582,14 @@ def process_batch(
     }
 
 
-def parse_uploaded_batch(filename: str, raw_bytes: bytes, text_column: Optional[str] = None) -> List[Dict[str, str]]:
-    """Parse .txt, .csv, or .jsonl uploaded file into batch items."""
+def parse_uploaded_batch(
+    filename: str, raw_bytes: bytes, text_column: Optional[str] = None
+) -> List[Dict[str, str]]:
+    """
+    Turn an uploaded .txt, .csv, or .jsonl file into a uniform list of {"id", "text"} dicts.
+    Auto-detects common column names like "text", "content", "sentence", "comment", or "review"
+    if the user didn't specify `text_column`.
+    """
     text = raw_bytes.decode("utf-8-sig")
     ext = Path(filename or "").suffix.lower()
 
@@ -585,7 +638,7 @@ def parse_uploaded_batch(filename: str, raw_bytes: bytes, text_column: Optional[
                 items.append({"id": str(row.get("id", idx)), "text": str(val)})
         return items
 
-    # Default (.txt or other plain text): one non-empty line per document
+    # Plain .txt fallback: treat each non-empty line as its own document.
     return [
         {"id": str(idx), "text": line}
         for idx, line in enumerate(text.splitlines(), 1)
@@ -594,7 +647,7 @@ def parse_uploaded_batch(filename: str, raw_bytes: bytes, text_column: Optional[
 
 
 def get_metadata() -> Dict[str, Any]:
-    """Expose pipeline metadata, modes, presets, and lexicon counts."""
+    """Return all modes, preset texts, placeholder tags, and dictionary sizes for the UI."""
     mod = load_pipeline_module()
     return {
         "modes": list(MODE_METADATA.values()),

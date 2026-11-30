@@ -1,3 +1,9 @@
+/**
+ * api.js talks to our FastAPI backend over HTTP using the browser's `fetch()` API.
+ * All URLs start with `/api/...`, which Nginx automatically forwards to the backend container.
+ */
+
+/** Helper for GET/POST JSON requests that throws a readable Error if the server returns 4xx/5xx. */
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
     headers: {
@@ -17,7 +23,7 @@ async function requestJson(url, options = {}) {
           : JSON.stringify(errBody.detail);
       }
     } catch {
-      // ignore non-JSON errors
+      // If the error wasn't JSON (e.g., an Nginx 502 HTML page), keep the HTTP status text.
     }
     throw new Error(message);
   }
@@ -60,6 +66,7 @@ export function runBatchItems(payload) {
   });
 }
 
+/** Upload a real file using FormData (note: never set Content-Type manually for FormData—the browser adds the boundary!). */
 export async function uploadBatchFile({ file, task_mode, use_placeholders, anonymize_pii, text_column }) {
   const form = new FormData();
   form.append("file", file);
@@ -80,13 +87,18 @@ export async function uploadBatchFile({ file, task_mode, use_placeholders, anony
       const errBody = await response.json();
       if (errBody?.detail) message = String(errBody.detail);
     } catch {
-      // ignore
+      // ignore non-JSON body
     }
     throw new Error(message);
   }
   return response.json();
 }
 
+/**
+ * Trigger a browser file download from a POST response!
+ * Since normal `<a href>` links only send GET requests, we fetch the file as a Blob,
+ * create a temporary `blob:` URL, click an invisible `<a>` tag, and clean up memory right after.
+ */
 async function triggerBlobDownload(url, bodyObj, fallbackName) {
   const response = await fetch(url, {
     method: "POST",

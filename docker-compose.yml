@@ -1,13 +1,25 @@
+# docker-compose.yml tells Docker how to build, connect, and run multiple containers together.
+# Here we run two containers that talk to each other on a private Docker network:
+#   1. "backend"  -> runs our Python FastAPI server (the brain that processes Persian text)
+#   2. "frontend" -> runs Nginx to serve our HTML/CSS/JS website and forward /api/ requests to "backend"
+
 services:
   backend:
     build:
+      # Use the repository root (.) as the build folder so Docker can see both
+      # Cleaning&Normalizing.py at the root and everything inside backend/.
       context: .
       dockerfile: backend/Dockerfile
     environment:
+      # Tell pipeline_service.py the exact path to the core NLP script inside the container.
       - NLP_PIPELINE_PATH=/app/Cleaning&Normalizing.py
     ports:
+      # Map host port -> container port.
+      # "${BACKEND_PORT:-8000}:8000" means: use BACKEND_PORT if set, otherwise default to 8000.
       - "${BACKEND_PORT:-8000}:8000"
     healthcheck:
+      # Every 15 seconds, Docker runs this tiny Python snippet inside the container
+      # to make sure the web server is actually alive and answering requests.
       test:
         [
           "CMD",
@@ -19,18 +31,24 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+    # Automatically restart the container if it crashes (unless you manually ran `docker compose down`).
     restart: unless-stopped
 
   frontend:
     build:
+      # Build the web server container using only the files inside ./frontend.
       context: ./frontend
       dockerfile: Dockerfile
     depends_on:
       backend:
+        # Wait until "backend" passes its healthcheck before starting "frontend",
+        # so users never load the UI before the API is ready.
         condition: service_healthy
     ports:
+      # Open http://localhost:8080 in your browser (or override with FRONTEND_PORT=3000).
       - "${FRONTEND_PORT:-8080}:80"
     healthcheck:
+      # Check Nginx's fast /healthz endpoint with wget (built into Alpine Linux).
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
       interval: 15s
       timeout: 5s
