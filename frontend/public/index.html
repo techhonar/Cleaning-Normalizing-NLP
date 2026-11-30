@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persian NLP Cleaning &amp; Normalization Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M9 11.5h14M9 16h10M9 20.5h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="22" cy="20.5" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">میزکار پیش‌پردازش متن فارسی</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">خط لوله ۶ مرحله‌ای پاک‌سازی، نرمال‌سازی، توکنایزیشن، ایست‌واژه و بن‌واژه‌یابی</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="health-pill" class="status-pill status-checking" title="API Status">
+          <span class="status-dot"></span>
+          <span id="health-text" data-i18n="statusChecking">در حال اتصال…</span>
+        </span>
+
+        <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="FastAPI OpenAPI Docs">
+          <span>API Docs</span>
+        </a>
+
+        <button id="zwnj-toggle-btn" type="button" class="btn btn-ghost btn-sm toggle-pill active" aria-pressed="true">
+          <span class="zwnj-marker-sample">·</span>
+          <span data-i18n="showZwnj">نمایش نیم‌فاصله</span>
+        </button>
+
+        <button id="lang-toggle-btn" type="button" class="btn btn-ghost btn-sm">
+          <span id="lang-toggle-label">EN</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workbench Grid -->
+    <div class="workbench">
+      <!-- Sidebar Controls -->
+      <aside class="sidebar">
+        <section class="card sidebar-card">
+          <h2 class="card-heading" data-i18n="modeHeading">حالت پردازش (Task Mode)</h2>
+          <div id="mode-selector" class="mode-list" role="radiogroup" aria-label="Task Mode"></div>
+        </section>
+
+        <section class="card sidebar-card">
+          <h2 class="card-heading" data-i18n="optionsHeading">تنظیمات خط لوله</h2>
+          <div class="toggle-group">
+            <label class="switch-row">
+              <div class="switch-text">
+                <strong data-i18n="optPlaceholders">تگ‌های جایگزین (Placeholders)</strong>
+                <small data-i18n="optPlaceholdersDesc">جایگزینی لینک، ایمیل، موبایل و عدد با &lt;URL&gt;، &lt;NUM&gt; و…</small>
+              </div>
+              <input id="opt-placeholders" type="checkbox" checked />
+            </label>
+
+            <label class="switch-row">
+              <div class="switch-text">
+                <strong data-i18n="optPii">ناشناس‌سازی PII</strong>
+                <small data-i18n="optPiiDesc">ماسک‌کردن ایمیل و شماره موبایل برای حفظ حریم خصوصی</small>
+              </div>
+              <input id="opt-pii" type="checkbox" checked />
+            </label>
+
+            <label class="switch-row">
+              <div class="switch-text">
+                <strong data-i18n="optAutoRun">پردازش زنده (Live)</strong>
+                <small data-i18n="optAutoRunDesc">به‌روزرسانی خودکار خروجی هنگام تایپ</small>
+              </div>
+              <input id="opt-autorun" type="checkbox" checked />
+            </label>
+          </div>
+        </section>
+
+        <section class="card sidebar-card">
+          <h2 class="card-heading" data-i18n="presetsHeading">متن‌های نمونه</h2>
+          <div id="preset-buttons" class="preset-grid"></div>
+        </section>
+
+        <section class="card sidebar-card">
+          <h2 class="card-heading" data-i18n="exportHeading">خروجی و واژه‌نامه</h2>
+          <div class="export-actions">
+            <button id="export-json-btn" type="button" class="btn btn-secondary btn-sm">
+              <span>⬇</span> <span data-i18n="downloadJson">دانلود JSON</span>
+            </button>
+            <button id="export-csv-btn" type="button" class="btn btn-secondary btn-sm">
+              <span>⬇</span> <span data-i18n="downloadCsv">دانلود CSV (اکسل)</span>
+            </button>
+          </div>
+          <div id="lexicon-stats" class="lexicon-stats"></div>
+        </section>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Input Editor -->
+        <section class="card editor-card">
+          <div class="editor-header">
+            <div class="editor-title-row">
+              <h2 class="card-heading" data-i18n="inputHeading">۱. متن خام ورودی (Raw Input)</h2>
+              <div id="input-noise-badges" class="noise-badges"></div>
+            </div>
+            <div class="editor-tools">
+              <label class="btn btn-ghost btn-xs file-input-label">
+                <span data-i18n="loadTxtFile">بارگذاری فایل .txt</span>
+                <input id="load-txt-input" type="file" accept=".txt,text/plain" hidden />
+              </label>
+              <button id="clear-input-btn" type="button" class="btn btn-ghost btn-xs" data-i18n="clearBtn">پاک کردن</button>
+            </div>
+          </div>
+
+          <textarea
+            id="raw-input"
+            class="raw-textarea"
+            dir="rtl"
+            rows="5"
+            placeholder="متن فارسی خود را اینجا بنویسید یا از نمونه‌های آماده انتخاب کنید..."
+          ></textarea>
+
+          <div class="editor-footer">
+            <div class="editor-metrics">
+              <span id="raw-char-counter">0 نویسه</span>
+              <span class="sep">•</span>
+              <span id="raw-zwnj-legend" class="zwnj-legend">
+                <span class="zwnj-dot">·</span>
+                <span data-i18n="zwnjLegend">نشانه نیم‌فاصله واقعی (ZWNJ)</span>
+              </span>
+            </div>
+            <div class="editor-submit-group">
+              <button id="compare-btn" type="button" class="btn btn-secondary">
+                <span data-i18n="compareModesBtn">مقایسه ۴ حالت</span>
+              </button>
+              <button id="run-btn" type="button" class="btn btn-primary">
+                <span data-i18n="runPipelineBtn">اجرای خط لوله</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error Banner -->
+        <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+
+        <!-- KPI Strip -->
+        <section id="kpi-strip" class="kpi-strip"></section>
+
+        <!-- View Tabs -->
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="stages" role="tab" aria-selected="true" data-i18n="tabStages">مراحل شش‌گانه و شواهد</button>
+          <button type="button" class="tab-btn" data-tab="tokens" role="tab" aria-selected="false" data-i18n="tabTokens">جدول توکن‌ها و آمار</button>
+          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false" data-i18n="tabCompare">مقایسه ۴ حالت</button>
+          <button type="button" class="tab-btn" data-tab="tools" role="tab" aria-selected="false" data-i18n="tabTools">تحلیل تکی و پردازش دسته‌ای</button>
+        </div>
+
+        <!-- Tab Panels -->
+        <section id="panel-stages" class="tab-panel active"></section>
+        <section id="panel-tokens" class="tab-panel"></section>
+        <section id="panel-compare" class="tab-panel"></section>
+        <section id="panel-tools" class="tab-panel"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

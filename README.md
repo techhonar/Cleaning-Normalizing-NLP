@@ -405,14 +405,64 @@ Every run prints all six stages and a per-stage statistics block. `--audit` adds
 
 ---
 
+## Web UI & Docker Compose
+
+An interactive bilingual (Persian/English, RTL/LTR) web interface and FastAPI backend are included via Docker Compose. The core `Cleaning&Normalizing.py` module remains zero-dependency for CLI usage and is dynamically loaded by the backend service.
+
+### Quick Start with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Then open:
+* **Web UI:** http://localhost:8080
+* **Backend API Docs (Swagger / OpenAPI):** http://localhost:8000/api/docs (or http://localhost:8080/api/docs via the Nginx proxy)
+
+Optional port overrides:
+```bash
+FRONTEND_PORT=3000 BACKEND_PORT=8001 docker compose up --build
+```
+
+Stop containers:
+```bash
+docker compose down
+```
+
+### Web UI Features
+
+* **All 6 Pipeline Stages + Audit & Evidence:** Inspect raw diagnostics, cleaning/normalization audit rules (`before → after`), sentence splits, color-coded token chips, removed stopwords with counts, and stem/lemma mappings.
+* **API-Only Config Options Exposed:** Toggle `task_mode` (`general`, `sentiment`, `topic`, `ner`), `use_placeholders`, and `anonymize_pii` live.
+* **ZWNJ (`نیم‌فاصله`) Visualizer:** Toggle visible `\u200c` markers across stages while preserving real `\u200c` characters when copying.
+* **4-Mode Side-by-Side Comparison:** Compare `general`, `sentiment`, `topic`, and `ner` outputs on the same input simultaneously.
+* **Token Table, Funnel Analytics & Single-Token Inspector:** Search/filter tokens, inspect individual verb stems/lemmas/ZWNJ splits, and track token/vocabulary compression across stages.
+* **Batch / Corpus Processing & Export:** Paste multi-line documents or upload `.txt`, `.csv`, or `.jsonl` files, then export full JSON or Excel-ready UTF-8-BOM CSV results.
+
+---
+
 ## Directory Layout
 
 ```
 Cleaning-Normalizing-NLP/
-├── .gitignore               # Ignores .venv, cache, and editor configs
-├── Cleaning&Normalizing.py  # Core preprocessor implementation
-├── README.md                # Technical documentation and setup guide
-└── requirements.txt         # Environment declaration and Python runtime notes
+├── .dockerignore                  # Excludes git/venv/cache from Docker build context
+├── .gitignore                     # Ignores .venv, cache, and editor configs
+├── Cleaning&Normalizing.py        # Core zero-dependency preprocessor implementation
+├── README.md                      # Technical documentation and setup guide
+├── docker-compose.yml             # Orchestrates frontend (Nginx) + backend (FastAPI)
+├── backend/
+│   ├── Dockerfile                 # Python 3.12-slim + FastAPI + Uvicorn
+│   ├── requirements.txt           # FastAPI / Uvicorn / python-multipart
+│   ├── pipeline_service.py        # Service wrapper loading Cleaning&Normalizing.py
+│   ├── app.py                     # REST API endpoints (/api/process, /compare, /batch, /export)
+│   └── tests/
+│       └── test_pipeline_service.py
+└── frontend/
+    ├── Dockerfile                 # nginx:1.27-alpine serving static UI + API proxy
+    ├── nginx.conf                 # Static serving + /api/ reverse proxy to backend:8000
+    └── public/
+        ├── index.html
+        ├── css/styles.css
+        └── js/                    # Modular ES6 client (main.js, api.js, renderers.js, i18n.js)
 ```
 
 ---
