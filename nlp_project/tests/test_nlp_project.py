@@ -38,6 +38,7 @@ from nlp_project.representations import (  # noqa: E402
     build_cooccurrence,
     build_tfidf,
 )
+from nlp_project.reporting import build_stage9_analytical_summary  # noqa: E402
 from nlp_project.similarity import (  # noqa: E402
     compute_doc_embeddings_mean,
     evaluate_category_retrieval,
@@ -126,6 +127,20 @@ class NLPProjectTests(unittest.TestCase):
         top5 = get_top_similar_documents(sim_mat, 0, self.df, top_k=5)
         self.assertEqual(len(top5), 5)
         self.assertNotIn(0, [x["doc_index"] for x in top5])
+
+    def test_06_stage9_analytical_report_and_pdf(self) -> None:
+        import json
+
+        results_path = self.cfg.outputs_dir / "project_results.json"
+        self.assertTrue(results_path.is_file(), "outputs/project_results.json must exist")
+        results = json.loads(results_path.read_text(encoding="utf-8"))
+        summary = build_stage9_analytical_summary(results)
+        self.assertEqual(len(summary["comparison_table"]), 7)
+        self.assertGreaterEqual(len(summary["key_findings"]), 5)
+        self.assertGreater(summary["morphological_summary"]["ft_sg_gain_over_w2v_sg_pct"], 30.0)
+        self.assertTrue((ROOT / "REPORT.md").is_file())
+        self.assertTrue((ROOT / "REPORT.pdf").is_file())
+        self.assertGreater((ROOT / "REPORT.pdf").stat().st_size, 100_000)
 
 
 if __name__ == "__main__":

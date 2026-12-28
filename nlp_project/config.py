@@ -11,8 +11,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Tuple
 
-import numpy as np
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -112,6 +110,8 @@ class ProjectConfig:
 
 def set_global_seeds(seed: int = 42) -> None:
     """Fix Python & NumPy seeds for reproducible execution."""
+    import numpy as np
+
     os.environ["PYTHONHASHSEED"] = str(seed)
     random.seed(seed)
     np.random.seed(seed)

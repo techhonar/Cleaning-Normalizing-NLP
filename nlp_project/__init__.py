@@ -13,6 +13,7 @@ Stages covered:
   6. FastText training (CBOW & Skip-gram) & Subword analysis
   7. Comparative evaluation of Word2Vec vs FastText (semantics, morphology, OOV, hyperparameters)
   8. Document cosine similarity (TF-IDF vs Word2Vec avg vs FastText avg) & post-hoc category evaluation
+  9. Analytical report & method comparison (Deliverable #9: tables + Persian REPORT.pdf)
 """
 
 from nlp_project.config import ProjectConfig

@@ -11,6 +11,7 @@ Executes all 8 stages specified in `پروژه درس پردازش زبان طب
   Stage 6: FastText training (CBOW & Skip-gram) & Subword analysis
   Stage 7: Word2Vec vs FastText comparison (quality, morphology, OOV, hyperparameters)
   Stage 8: Document Cosine Similarity (TF-IDF vs Word2Vec avg vs FastText avg)
+  Stage 9: Analytical Report & Method Comparison (Deliverable #9 -> tables + REPORT.pdf)
 
 Usage:
     PYTHONHASHSEED=42 python run_project.py
@@ -46,6 +47,7 @@ from nlp_project.representations import (  # noqa: E402
     build_cooccurrence,
     build_tfidf,
 )
+from nlp_project.reporting import build_stage9_analytical_summary, generate_stage9_report  # noqa: E402
 from nlp_project.similarity import compare_document_similarity_methods  # noqa: E402
 from nlp_project.visualization import (  # noqa: E402
     plot_bow_analysis,
@@ -329,11 +331,18 @@ def run_all(config: ProjectConfig | None = None, skip_hyperparam_study: bool = F
         "model_files_mb": model_sizes_mb,
         "runtime_seconds": round(time.time() - t0, 2),
     }
+    # -----------------------------------------------------------------------
+    # Stage 9 / Deliverable #9: Analytical Report & Method Comparison
+    # -----------------------------------------------------------------------
+    print("\n[Stage 9] Generating consolidated analytical comparison & REPORT.pdf...")
+    stage9_summary = generate_stage9_report(master_summary, cfg)
+    master_summary["stage9_analytical_report"] = stage9_summary
     _save_json(master_summary, cfg.outputs_dir / "project_results.json")
 
     print("\n" + "=" * 72)
     print(f"Done in {master_summary['runtime_seconds']}s!")
     print("Model file sizes (MB):", model_sizes_mb)
+    print(f"Stage 9 PDF generated: {stage9_summary['report_pdf_generated']} -> {stage9_summary['report_pdf_path']}")
     print(f"Saved results to: {cfg.outputs_dir / 'project_results.json'}")
     print("=" * 72)
     return master_summary

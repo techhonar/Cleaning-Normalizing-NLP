@@ -6984,5 +6984,105 @@
     "word2vec_cbow.model": 3.93,
     "word2vec_skipgram.model": 3.93
   },
-  "runtime_seconds": 449.86
+  "runtime_seconds": 449.86,
+  "stage9_analytical_report": {
+    "comparison_table": [
+      {
+        "method": "Bag of Words (BoW)",
+        "representation_type": "تنک (8,592 بُعد، تنکی 98.84%)",
+        "semantic_capture": "خیر (فقط شمارش خام)",
+        "morphological_cohesion": "—",
+        "oov_support": "خیر (0%)",
+        "doc_precision_at_5_pct": "—",
+        "doc_precision_at_1_pct": "—",
+        "doc_mrr_at_5": "—",
+        "best_use_case": "شمارش پایه و مدل‌های خطی ساده"
+      },
+      {
+        "method": "TF-IDF (L2 Normalized)",
+        "representation_type": "تنک وزن‌دار (8,592 بُعد، تنکی 98.84%)",
+        "semantic_capture": "محدود (تطابق دقیق واژگانی + وزن‌دهی IDF)",
+        "morphological_cohesion": "—",
+        "oov_support": "خیر (0%)",
+        "doc_precision_at_5_pct": "74.64%",
+        "doc_precision_at_1_pct": "77.60%",
+        "doc_mrr_at_5": "0.8558",
+        "best_use_case": "جست‌وجوی دقیق کلیدواژه‌محور و اسامی خاص"
+      },
+      {
+        "method": "Co-occurrence + PPMI (±2)",
+        "representation_type": "تنک مربع (4,938×4,938، تنکی 99.2%)",
+        "semantic_capture": "محلی (کشف باهم‌آیی‌ها و اصطلاحات)",
+        "morphological_cohesion": "—",
+        "oov_support": "خیر (0%)",
+        "doc_precision_at_5_pct": "—",
+        "doc_precision_at_1_pct": "—",
+        "doc_mrr_at_5": "—",
+        "best_use_case": "استخراج ترکیبات اصطلاحی و هم‌نشینی کلمات"
+      },
+      {
+        "method": "Word2Vec (CBOW, sg=0)",
+        "representation_type": "متراکم (100 بُعد)",
+        "semantic_capture": "خوب (تفکیک معنایی 0.838)",
+        "morphological_cohesion": "0.661",
+        "oov_support": "خیر (0/14 - KeyError)",
+        "doc_precision_at_5_pct": "71.08%",
+        "doc_precision_at_1_pct": "78.60%",
+        "doc_mrr_at_5": "0.8577",
+        "best_use_case": "آموزش سریع روی پیکره‌های بزرگ"
+      },
+      {
+        "method": "Word2Vec (Skip-gram, sg=1)",
+        "representation_type": "متراکم (100 بُعد)",
+        "semantic_capture": "عالی در بافت (تفکیک معنایی 0.425)",
+        "morphological_cohesion": "0.499",
+        "oov_support": "خیر (0/14 - KeyError)",
+        "doc_precision_at_5_pct": "76.68%",
+        "doc_precision_at_1_pct": "81.00%",
+        "doc_mrr_at_5": "0.8686",
+        "best_use_case": "بهترین دقت شباهت موضوعی اسناد در پیکره ۵۰۰ خبری"
+      },
+      {
+        "method": "FastText (CBOW, sg=0)",
+        "representation_type": "متراکم (100 بُعد) + زیرواژه (3..6-gram)",
+        "semantic_capture": "خوب (تفکیک معنایی 0.969)",
+        "morphological_cohesion": "0.855",
+        "oov_support": "کامل (14/14 = 100%)",
+        "doc_precision_at_5_pct": "69.32%",
+        "doc_precision_at_1_pct": "75.00%",
+        "doc_mrr_at_5": "0.8348",
+        "best_use_case": "نمایش سریع کلمات صرفی و دارای OOV"
+      },
+      {
+        "method": "FastText (Skip-gram, sg=1)",
+        "representation_type": "متراکم (100 بُعد) + زیرواژه (3..6-gram)",
+        "semantic_capture": "عالی در صرف و معنا (تفکیک معنایی 0.503)",
+        "morphological_cohesion": "0.758 (+51.8%)",
+        "oov_support": "کامل (14/14 = 100%)",
+        "doc_precision_at_5_pct": "74.48%",
+        "doc_precision_at_1_pct": "78.40%",
+        "doc_mrr_at_5": "0.8531",
+        "best_use_case": "متون فارسی پرمشتق، پرغلط و دارای کلمات جدید (OOV)"
+      }
+    ],
+    "morphological_summary": {
+      "w2v_cbow_mean": 0.6608,
+      "w2v_skipgram_mean": 0.4992,
+      "ft_cbow_mean": 0.8551,
+      "ft_skipgram_mean": 0.7579,
+      "ft_sg_gain_over_w2v_sg_pct": 51.8
+    },
+    "key_findings": [
+      "پیش‌پردازش ۶ مرحله‌ای ۲٬۷۶۵ تگ [n] و ۴۹۴ نویسه نامرئی را حذف کرد و واژگان یکتا را ۳۶٫۶٪ (از ۱۳٬۵۵۱ به ۸٬۵۹۲) کاهش داد.",
+      "در TF-IDF (انطباق عددی 6.66e-16 با Scikit-learn)، واژه عمومی «گزارش» (حضور در ۸۵٫۶٪ خبرها) ۲۰ رتبه سقوط کرد و کلیدواژه‌های تخصصی سند برجسته شدند.",
+      "شاخص PPMI روی ماتریس هم‌وقوعی ±۲ اصطلاحات واقعی فارسی مانند «فلات قاره (10.20)»، «آران بیدگل (10.12)»، «پدافند غیرعامل (9.58)» و «خلیج فارس (9.25)» را کشف کرد.",
+      "FastText Skip-gram انسجام برداری ۸ خانواده صرفی فارسی را +51.8% نسبت به Word2Vec افزایش داد (0.758 در برابر 0.499) و ۱۰۰٪ کلمات OOV (14/14) را بازیابی کرد.",
+      "در پیکره کوچک ۵۰۰ سندی، اشتراک پسوند سطحی در FastText گاهی سوگیری پسوندی ایجاد می‌کند (مثلاً نزدیکی «شهرداری» به «برخورداری/خودداری»)، که دلیل برتری جزئی Word2Vec Skip-gram در بازیابی اسناد است.",
+      "بهترین دقت بازیابی اسناد متعلق به Word2Vec Skip-gram (P@5=76.68%, P@1=81.00%) و پس از آن TF-IDF (74.64%) و FastText Skip-gram (74.48%) بود.",
+      "هم‌پوشانی پایین TF-IDF و Word2Vec-SG (Jaccard@5=0.330) نشان می‌دهد ترکیب این دو روش در سیستم‌های جست‌وجوی فارسی بهترین پوشش را ایجاد می‌کند."
+    ],
+    "report_pdf_path": "/home/mamad/Desktop/Cleaning-Normalizing-NLP/REPORT.pdf",
+    "report_pdf_generated": true,
+    "report_pdf_size_mb": 1.82
+  }
 }

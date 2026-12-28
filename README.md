@@ -11,14 +11,14 @@ This repository contains:
    - Modular Python package (`nlp_project/`) + single-command reproducible runner (`run_project.py`)
    - Trained Word2Vec (CBOW & Skip-gram) and FastText (CBOW & Skip-gram) models in [`models/`](./models/)
    - Publication-grade Persian Matplotlib charts in [`outputs/figures/`](./outputs/figures/) and structured CSV/JSON tables in [`outputs/tables/`](./outputs/tables/)
-   - Comprehensive Persian analytical report: **[`REPORT.md`](./REPORT.md)**
+   - Comprehensive Persian analytical report (Stage 9 / Deliverable #9): **[`REPORT.pdf`](./REPORT.pdf)** (formatted Persian A4 PDF) and **[`REPORT.md`](./REPORT.md)**
 2. **The Zero-Dependency Core Persian Preprocessor** ([`Cleaning&Normalizing.py`](./Cleaning&Normalizing.py)) with its interactive bilingual FastAPI + Nginx **Web UI & Docker Compose** setup (`backend/`, `frontend/`, `docker-compose.yml`).
 
 ---
 
-## Course Project Overview (All 8 Stages)
+## Course Project Overview (All 9 Stages & Deliverables)
 
-The project implements and compares Persian text/word vector representations and document similarity methods strictly following the shared reproducibility parameters in Section 5 of the specification (`seed=42`, `vector_size=100`, `window=5`, `min_count=2`, `epochs=20`, co-occurrence `window=±2`, `top_k=5`):
+The project implements and compares Persian text/word vector representations, document similarity methods, and the Stage 9 / Deliverable #9 analytical comparison report strictly following the shared reproducibility parameters in Section 5 of the specification (`seed=42`, `vector_size=100`, `window=5`, `min_count=2`, `epochs=20`, co-occurrence `window=±2`, `top_k=5`):
 
 | Stage | Description | Key Output / Measured Result |
 | :--- | :--- | :--- |
@@ -30,12 +30,13 @@ The project implements and compares Persian text/word vector representations and
 | **6. FastText** | Trained both **CBOW** and **Skip-gram** with `3..6-gram` subwords; explicitly tested pure subword vector reconstruction (`cosine > 0.9995`) | Saved [`fasttext_cbow.model`](./models/fasttext_cbow.model) & [`fasttext_skipgram.model`](./models/fasttext_skipgram.model) |
 | **7. W2V vs FastText** | 4-axis comparison: semantic neighbors + PCA, 8 Persian morphological families, 14 strictly OOV words, hyperparameter sweep (`vector_size`, `window`, `epochs`, `min_n/max_n`) | FastText boosts morphological cohesion by **+52%** (`0.758` vs `0.499`) and achieves **100% OOV recovery** (vs Word2Vec `KeyError`) |
 | **8. Document Similarity** | Cosine similarity over all 500 docs (TF-IDF, Word2Vec mean, FastText mean, plus TF-IDF-weighted bonus); post-hoc evaluation via `categories` (never used as model input) | **Word2Vec-SG mean:** `P@5 = 76.68%`, `P@1 = 81.00%`; **TF-IDF:** `P@5 = 74.64%`; **FastText-SG mean:** `P@5 = 74.48%` |
+| **9. Analytical Report** | Comprehensive cross-method comparison & result interpretation (`گزارش تحلیلی شامل مقایسه روش‌ها و تفسیر نتایج`) | Formatted Persian PDF **[`REPORT.pdf`](./REPORT.pdf)**, **[`REPORT.md`](./REPORT.md)**, [`stage9_analytical_summary.csv`](./outputs/tables/stage9_analytical_summary.csv), and Stage 9 cells in [`Persian_NLP_Project.ipynb`](./Persian_NLP_Project.ipynb) |
 
 ### Document Similarity Results Preview
 
 ![Document Similarity Comparison](outputs/figures/08_document_similarity_eval.png)
 
-> See **[`REPORT.md`](./REPORT.md)** for the full Persian analytical report with all 8 charts and detailed tables, and open **[`Persian_NLP_Project.ipynb`](./Persian_NLP_Project.ipynb)** to inspect every code cell, DataFrame, and embedded figure interactively.
+> See **[`REPORT.pdf`](./REPORT.pdf)** (print-ready Persian PDF) or **[`REPORT.md`](./REPORT.md)** for the full analytical report with all 8 charts and detailed tables, and open **[`Persian_NLP_Project.ipynb`](./Persian_NLP_Project.ipynb)** to inspect all 9 stages interactively.
 
 ---
 
@@ -115,19 +116,21 @@ docker compose up --build
 Cleaning-Normalizing-NLP/
 ├── NLP_500.csv                          # Official 500-article Persian news dataset (untouched)
 ├── پروژه درس پردازش زبان طبیعی.pdf      # Official course project specification
-├── Persian_NLP_Project.ipynb            # Complete, fully executed Jupyter Notebook (Stages 1–8)
-├── REPORT.md                            # Comprehensive Persian analytical report (Deliverable #9)
-├── run_project.py                       # Reproducible CLI runner for all 8 stages
+├── Persian_NLP_Project.ipynb            # Complete, fully executed Jupyter Notebook (Stages 1–9)
+├── REPORT.pdf                           # Formatted Persian A4 analytical report PDF (Stage 9 / Deliverable #9)
+├── REPORT.md                            # Comprehensive Persian analytical report in Markdown
+├── run_project.py                       # Reproducible CLI runner for all 9 stages
 ├── requirements.txt                     # Data science, NLP & Jupyter dependencies
 ├── Cleaning&Normalizing.py              # Core zero-dependency 6-stage Persian preprocessor
-├── nlp_project/                         # Modular 8-stage NLP project package
+├── nlp_project/                         # Modular 9-stage NLP project package
 │   ├── config.py                        # Shared Section 5 parameters & seed management
 │   ├── preprocessing.py                 # Stage 1: CSV loader + 6-step Persian news preprocessor
 │   ├── representations.py               # Stages 2–4: BoW, explicit/sklearn TF-IDF, Co-occurrence & PPMI
 │   ├── embeddings.py                    # Stages 5–7: Word2Vec, FastText, Subwords, Morphology, OOV, Hyperparams
 │   ├── similarity.py                    # Stage 8: Document cosine similarity & post-hoc evaluation
+│   ├── reporting.py                     # Stage 9: Consolidated method comparison & Persian REPORT.pdf generator
 │   ├── visualization.py                 # Persian RTL Matplotlib figure generator
-│   └── tests/test_nlp_project.py        # Unit & integration tests for all 8 stages
+│   └── tests/test_nlp_project.py        # Unit & integration tests for all 9 stages
 ├── models/                              # Saved trained models (CBOW & Skip-gram)
 │   ├── word2vec_cbow.model
 │   ├── word2vec_skipgram.model
