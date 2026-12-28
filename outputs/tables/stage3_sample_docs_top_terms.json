@@ -1,0 +1,362 @@
+{
+  "0": [
+    {
+      "word": "مادر",
+      "bow_count": 4,
+      "rel_tf": 0.0354,
+      "idf": 6.5235,
+      "tfidf_weight": 0.3723
+    },
+    {
+      "word": "بیمارستان",
+      "bow_count": 6,
+      "rel_tf": 0.0531,
+      "idf": 3.9208,
+      "tfidf_weight": 0.3357
+    },
+    {
+      "word": "نوزاد",
+      "bow_count": 3,
+      "rel_tf": 0.0265,
+      "idf": 5.8303,
+      "tfidf_weight": 0.2496
+    },
+    {
+      "word": "ان‌سی‌پاپ",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1862
+    },
+    {
+      "word": "مانیتور",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1862
+    },
+    {
+      "word": "باردار",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1862
+    },
+    {
+      "word": "کریمی",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1862
+    },
+    {
+      "word": "فاطمه",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.118,
+      "tfidf_weight": 0.1746
+    },
+    {
+      "word": "منتظری",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.118,
+      "tfidf_weight": 0.1746
+    },
+    {
+      "word": "نوزادی",
+      "bow_count": 2,
+      "rel_tf": 0.0177,
+      "idf": 6.118,
+      "tfidf_weight": 0.1746
+    }
+  ],
+  "100": [
+    {
+      "word": "کاهش",
+      "bow_count": 14,
+      "rel_tf": 0.0505,
+      "idf": 2.129,
+      "tfidf_weight": 0.291
+    },
+    {
+      "word": "اوپک",
+      "bow_count": 8,
+      "rel_tf": 0.0289,
+      "idf": 3.3454,
+      "tfidf_weight": 0.2613
+    },
+    {
+      "word": "عرضه",
+      "bow_count": 8,
+      "rel_tf": 0.0289,
+      "idf": 2.9539,
+      "tfidf_weight": 0.2307
+    },
+    {
+      "word": "غیراوپک",
+      "bow_count": 4,
+      "rel_tf": 0.0144,
+      "idf": 5.6072,
+      "tfidf_weight": 0.219
+    },
+    {
+      "word": "نفت",
+      "bow_count": 13,
+      "rel_tf": 0.0469,
+      "idf": 1.7153,
+      "tfidf_weight": 0.2177
+    },
+    {
+      "word": "تولید",
+      "bow_count": 9,
+      "rel_tf": 0.0325,
+      "idf": 2.1927,
+      "tfidf_weight": 0.1927
+    },
+    {
+      "word": "قیمت",
+      "bow_count": 6,
+      "rel_tf": 0.0217,
+      "idf": 2.9125,
+      "tfidf_weight": 0.1706
+    },
+    {
+      "word": "ترامپ",
+      "bow_count": 3,
+      "rel_tf": 0.0108,
+      "idf": 5.4248,
+      "tfidf_weight": 0.1589
+    },
+    {
+      "word": "اوپکی",
+      "bow_count": 3,
+      "rel_tf": 0.0108,
+      "idf": 5.4248,
+      "tfidf_weight": 0.1589
+    },
+    {
+      "word": "خام",
+      "bow_count": 5,
+      "rel_tf": 0.0181,
+      "idf": 3.1223,
+      "tfidf_weight": 0.1524
+    }
+  ],
+  "200": [
+    {
+      "word": "دی",
+      "bow_count": 8,
+      "rel_tf": 0.0247,
+      "idf": 5.2707,
+      "tfidf_weight": 0.3348
+    },
+    {
+      "word": "اس",
+      "bow_count": 8,
+      "rel_tf": 0.0247,
+      "idf": 4.8187,
+      "tfidf_weight": 0.3061
+    },
+    {
+      "word": "مناقصه",
+      "bow_count": 6,
+      "rel_tf": 0.0185,
+      "idf": 5.6072,
+      "tfidf_weight": 0.2671
+    },
+    {
+      "word": "ونزوئلا",
+      "bow_count": 7,
+      "rel_tf": 0.0216,
+      "idf": 4.3262,
+      "tfidf_weight": 0.2404
+    },
+    {
+      "word": "پی",
+      "bow_count": 8,
+      "rel_tf": 0.0247,
+      "idf": 3.7201,
+      "tfidf_weight": 0.2363
+    },
+    {
+      "word": "ترناکو",
+      "bow_count": 4,
+      "rel_tf": 0.0123,
+      "idf": 6.5235,
+      "tfidf_weight": 0.2072
+    },
+    {
+      "word": "شرکت",
+      "bow_count": 14,
+      "rel_tf": 0.0432,
+      "idf": 1.757,
+      "tfidf_weight": 0.1953
+    },
+    {
+      "word": "قرارداد",
+      "bow_count": 6,
+      "rel_tf": 0.0185,
+      "idf": 3.553,
+      "tfidf_weight": 0.1693
+    },
+    {
+      "word": "باره",
+      "bow_count": 5,
+      "rel_tf": 0.0154,
+      "idf": 3.5277,
+      "tfidf_weight": 0.14
+    },
+    {
+      "word": "مشابهی",
+      "bow_count": 3,
+      "rel_tf": 0.0093,
+      "idf": 5.8303,
+      "tfidf_weight": 0.1389
+    }
+  ],
+  "300": [
+    {
+      "word": "لوله",
+      "bow_count": 16,
+      "rel_tf": 0.0784,
+      "idf": 3.1913,
+      "tfidf_weight": 0.4345
+    },
+    {
+      "word": "انزلی",
+      "bow_count": 7,
+      "rel_tf": 0.0343,
+      "idf": 6.5235,
+      "tfidf_weight": 0.3886
+    },
+    {
+      "word": "رشت",
+      "bow_count": 8,
+      "rel_tf": 0.0392,
+      "idf": 5.6072,
+      "tfidf_weight": 0.3817
+    },
+    {
+      "word": "پیگ",
+      "bow_count": 5,
+      "rel_tf": 0.0245,
+      "idf": 6.5235,
+      "tfidf_weight": 0.2775
+    },
+    {
+      "word": "خط",
+      "bow_count": 7,
+      "rel_tf": 0.0343,
+      "idf": 3.3665,
+      "tfidf_weight": 0.2005
+    },
+    {
+      "word": "تخلیه",
+      "bow_count": 5,
+      "rel_tf": 0.0245,
+      "idf": 4.1256,
+      "tfidf_weight": 0.1755
+    },
+    {
+      "word": "گیرکردن",
+      "bow_count": 3,
+      "rel_tf": 0.0147,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1665
+    },
+    {
+      "word": "پیگرانی",
+      "bow_count": 3,
+      "rel_tf": 0.0147,
+      "idf": 5.8303,
+      "tfidf_weight": 0.1488
+    },
+    {
+      "word": "باقیمانده",
+      "bow_count": 3,
+      "rel_tf": 0.0147,
+      "idf": 5.4248,
+      "tfidf_weight": 0.1385
+    },
+    {
+      "word": "مواد",
+      "bow_count": 4,
+      "rel_tf": 0.0196,
+      "idf": 3.8844,
+      "tfidf_weight": 0.1322
+    }
+  ],
+  "400": [
+    {
+      "word": "گرمخانه",
+      "bow_count": 4,
+      "rel_tf": 0.05,
+      "idf": 6.5235,
+      "tfidf_weight": 0.4634
+    },
+    {
+      "word": "فردیس",
+      "bow_count": 4,
+      "rel_tf": 0.05,
+      "idf": 5.4248,
+      "tfidf_weight": 0.3854
+    },
+    {
+      "word": "بانوان",
+      "bow_count": 4,
+      "rel_tf": 0.05,
+      "idf": 5.0194,
+      "tfidf_weight": 0.3566
+    },
+    {
+      "word": "آژیر",
+      "bow_count": 2,
+      "rel_tf": 0.025,
+      "idf": 6.5235,
+      "tfidf_weight": 0.2317
+    },
+    {
+      "word": "سرپناه",
+      "bow_count": 2,
+      "rel_tf": 0.025,
+      "idf": 6.118,
+      "tfidf_weight": 0.2173
+    },
+    {
+      "word": "خدماتی",
+      "bow_count": 2,
+      "rel_tf": 0.025,
+      "idf": 4.3834,
+      "tfidf_weight": 0.1557
+    },
+    {
+      "word": "بهداشتی",
+      "bow_count": 2,
+      "rel_tf": 0.025,
+      "idf": 3.9585,
+      "tfidf_weight": 0.1406
+    },
+    {
+      "word": "بانوانی",
+      "bow_count": 1,
+      "rel_tf": 0.0125,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1159
+    },
+    {
+      "word": "استحمام",
+      "bow_count": 1,
+      "rel_tf": 0.0125,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1159
+    },
+    {
+      "word": "رزکان",
+      "bow_count": 1,
+      "rel_tf": 0.0125,
+      "idf": 6.5235,
+      "tfidf_weight": 0.1159
+    }
+  ]
+}

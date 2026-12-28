@@ -1,0 +1,1452 @@
+[
+  {
+    "query_index": 0,
+    "query_id": "0791468b5556aa86a36518ae000df1df509e15ba",
+    "query_title": "بیمارستان منتظری نجف‌آباد به تجهیزات تنفسی نوزادان نیاز دارد",
+    "query_category": "جامعه",
+    "methods": {
+      "tfidf": [
+        {
+          "rank": 1,
+          "doc_index": 9,
+          "doc_id": "a9132b28af54b8845a6a21c462de03ca12e99c0c",
+          "title": "آمار جدید مبتلایان کرونا در کاشان در ۱۷ مهر",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.1618
+        },
+        {
+          "rank": 2,
+          "doc_index": 79,
+          "doc_id": "4cafe8e28a378d87e80566700bfc8ec47947e42f",
+          "title": "۴۰۰ بیمار مبتلا به کرونا در بیمارستان‌های اصفهان بستری شدند",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.1488
+        },
+        {
+          "rank": 3,
+          "doc_index": 22,
+          "doc_id": "75da6866a447fe0a862c232e4a1d39f9d1a9d891",
+          "title": "آمار کرونا کاشان ۱۸ آبان؛ ۴ فوتی و ۷۳ ابتلای جدید",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.138
+        },
+        {
+          "rank": 4,
+          "doc_index": 54,
+          "doc_id": "d421cb9f935bbf9e9b789e420c223ca95574981c",
+          "title": "تشخیص یک مورد تریگونو سفالی در نوزاد حسنارودی",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.1142
+        },
+        {
+          "rank": 5,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.0958
+        }
+      ],
+      "w2v_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.9041
+        },
+        {
+          "rank": 2,
+          "doc_index": 14,
+          "doc_id": "d4a822d3355780c6ce90043f3263a2b61264b0c4",
+          "title": "دستورالعمل حمایت تغذیه‌ای از بیماران کرونا تدوین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.8952
+        },
+        {
+          "rank": 3,
+          "doc_index": 10,
+          "doc_id": "0aca8cf8d4f5f28953e944698adbc991da0318a1",
+          "title": "آخرین آمار ابتلا به کرونا در خوزستان در ۱۳ خرداد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.8856
+        },
+        {
+          "rank": 4,
+          "doc_index": 9,
+          "doc_id": "a9132b28af54b8845a6a21c462de03ca12e99c0c",
+          "title": "آمار جدید مبتلایان کرونا در کاشان در ۱۷ مهر",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.8826
+        },
+        {
+          "rank": 5,
+          "doc_index": 79,
+          "doc_id": "4cafe8e28a378d87e80566700bfc8ec47947e42f",
+          "title": "۴۰۰ بیمار مبتلا به کرونا در بیمارستان‌های اصفهان بستری شدند",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.8772
+        }
+      ],
+      "ft_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 14,
+          "doc_id": "d4a822d3355780c6ce90043f3263a2b61264b0c4",
+          "title": "دستورالعمل حمایت تغذیه‌ای از بیماران کرونا تدوین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9388
+        },
+        {
+          "rank": 2,
+          "doc_index": 54,
+          "doc_id": "d421cb9f935bbf9e9b789e420c223ca95574981c",
+          "title": "تشخیص یک مورد تریگونو سفالی در نوزاد حسنارودی",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9387
+        },
+        {
+          "rank": 3,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.9353
+        },
+        {
+          "rank": 4,
+          "doc_index": 95,
+          "doc_id": "315963af76e589be1f070f71a2c7c39d7bb9b2c1",
+          "title": "شهادت سه مرزبان ایرانی در درگیری با عناصر ضد انقلاب",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.93
+        },
+        {
+          "rank": 5,
+          "doc_index": 13,
+          "doc_id": "16e677252c66937ec635a30cbd5e28dfb411b288",
+          "title": "انسولین بیماران دیابتی مازندران تامین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9287
+        }
+      ],
+      "w2v_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 13,
+          "doc_id": "16e677252c66937ec635a30cbd5e28dfb411b288",
+          "title": "انسولین بیماران دیابتی مازندران تامین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9538
+        },
+        {
+          "rank": 2,
+          "doc_index": 95,
+          "doc_id": "315963af76e589be1f070f71a2c7c39d7bb9b2c1",
+          "title": "شهادت سه مرزبان ایرانی در درگیری با عناصر ضد انقلاب",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9457
+        },
+        {
+          "rank": 3,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.9361
+        },
+        {
+          "rank": 4,
+          "doc_index": 78,
+          "doc_id": "f833374038022a92243643e10def4014478a4635",
+          "title": "واژگون شدن مینی‌بوس در اصفهان ۷ مصدوم داشت+فیلم",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9305
+        },
+        {
+          "rank": 5,
+          "doc_index": 29,
+          "doc_id": "f84b21ad27d18c5122aa8245dcf3bad6a4ad8495",
+          "title": "غربالگری بیماری کرونا برای ۳۴ هزار نفر از عشایر استان انجام شد/۴۲ نفر مبتلا به کرونا بودند",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9251
+        }
+      ],
+      "ft_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 95,
+          "doc_id": "315963af76e589be1f070f71a2c7c39d7bb9b2c1",
+          "title": "شهادت سه مرزبان ایرانی در درگیری با عناصر ضد انقلاب",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9709
+        },
+        {
+          "rank": 2,
+          "doc_index": 62,
+          "doc_id": "73d4bf6ea503342e41bc191a266388ce48bfc874",
+          "title": "اولویت‌های جدید حج ۹۹ فراخوانده شدند",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9638
+        },
+        {
+          "rank": 3,
+          "doc_index": 415,
+          "doc_id": "786c3337ab77e7f86ea1bb77700ae22eeff2b93e",
+          "title": "۳۰۰ مجتمع فرهنگی جدید در کشور ساخته می‌شود",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.9622
+        },
+        {
+          "rank": 4,
+          "doc_index": 416,
+          "doc_id": "399262c8faf4dbabfe1725bf7045cb45279f0387",
+          "title": "توزیع لاستیک یارانه‌ای بین تاکسی‌داران قزوین",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.962
+        },
+        {
+          "rank": 5,
+          "doc_index": 13,
+          "doc_id": "16e677252c66937ec635a30cbd5e28dfb411b288",
+          "title": "انسولین بیماران دیابتی مازندران تامین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9498
+        }
+      ],
+      "ft_skipgram_tfidf_weighted": [
+        {
+          "rank": 1,
+          "doc_index": 54,
+          "doc_id": "d421cb9f935bbf9e9b789e420c223ca95574981c",
+          "title": "تشخیص یک مورد تریگونو سفالی در نوزاد حسنارودی",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.942
+        },
+        {
+          "rank": 2,
+          "doc_index": 14,
+          "doc_id": "d4a822d3355780c6ce90043f3263a2b61264b0c4",
+          "title": "دستورالعمل حمایت تغذیه‌ای از بیماران کرونا تدوین شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.934
+        },
+        {
+          "rank": 3,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": false,
+          "cosine_similarity": 0.9307
+        },
+        {
+          "rank": 4,
+          "doc_index": 75,
+          "doc_id": "65487b3c74bbea7bd8314f74cdde60a0cc7ed8f2",
+          "title": "خودروی حامل معاون وزیر راه و شهرسازی در قزوین دچار سانحه شد",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9279
+        },
+        {
+          "rank": 5,
+          "doc_index": 95,
+          "doc_id": "315963af76e589be1f070f71a2c7c39d7bb9b2c1",
+          "title": "شهادت سه مرزبان ایرانی در درگیری با عناصر ضد انقلاب",
+          "category": "جامعه",
+          "same_category": true,
+          "cosine_similarity": 0.9253
+        }
+      ]
+    }
+  },
+  {
+    "query_index": 100,
+    "query_id": "e0b81f322f29342e1dc6b3b4b77a79e82ffe2923",
+    "query_title": "عربستان و روسیه راهی جز کاهش تولید نفت خام ندارند",
+    "query_category": "نفت",
+    "methods": {
+      "tfidf": [
+        {
+          "rank": 1,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.4587
+        },
+        {
+          "rank": 2,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.4043
+        },
+        {
+          "rank": 3,
+          "doc_index": 213,
+          "doc_id": "8d5a86465f8830e350b967625c7c8012d484b629",
+          "title": "بی‌توجهی قیمت نفت به شوک عرضه در ۲۰۱۹",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.3773
+        },
+        {
+          "rank": 4,
+          "doc_index": 236,
+          "doc_id": "2c702b4f1282e2281e55e94273e89fc7e32ee80a",
+          "title": "آیا کاهش تولید نفت اوپک مؤثر خواهد بود؟",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.366
+        },
+        {
+          "rank": 5,
+          "doc_index": 198,
+          "doc_id": "3776d123759e3da305935c414a71bc73f508b486",
+          "title": "درآمد نفتی ایران روزانه ۲۸ میلیون دلار افزایش یافت",
+          "category": "نفت",
+          "same_category": true,
+          "cosine_similarity": 0.3637
+        }
+      ],
+      "w2v_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9813
+        },
+        {
+          "rank": 2,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9788
+        },
+        {
+          "rank": 3,
+          "doc_index": 223,
+          "doc_id": "1ba53aa3d9dad5bf4edf17d4c18f354b738faf44",
+          "title": "اختلاف سعودی با ایران دورنمای راهبرد دراز مدت اوپک را تیره می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9749
+        },
+        {
+          "rank": 4,
+          "doc_index": 297,
+          "doc_id": "055db5b93d093221f17723bdaba3f0979e18075d",
+          "title": "توافق برای تثبت تولید نفت بی معناست",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9716
+        },
+        {
+          "rank": 5,
+          "doc_index": 236,
+          "doc_id": "2c702b4f1282e2281e55e94273e89fc7e32ee80a",
+          "title": "آیا کاهش تولید نفت اوپک مؤثر خواهد بود؟",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9692
+        }
+      ],
+      "ft_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9869
+        },
+        {
+          "rank": 2,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9864
+        },
+        {
+          "rank": 3,
+          "doc_index": 223,
+          "doc_id": "1ba53aa3d9dad5bf4edf17d4c18f354b738faf44",
+          "title": "اختلاف سعودی با ایران دورنمای راهبرد دراز مدت اوپک را تیره می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.982
+        },
+        {
+          "rank": 4,
+          "doc_index": 297,
+          "doc_id": "055db5b93d093221f17723bdaba3f0979e18075d",
+          "title": "توافق برای تثبت تولید نفت بی معناست",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9807
+        },
+        {
+          "rank": 5,
+          "doc_index": 259,
+          "doc_id": "ede75f124fcbc1635e5dac84afd918f7e27728d8",
+          "title": "کمیته نظارت بر اجرای برنامه تثبیت تولید تشکیل می‌شود",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9791
+        }
+      ],
+      "w2v_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9944
+        },
+        {
+          "rank": 2,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9908
+        },
+        {
+          "rank": 3,
+          "doc_index": 236,
+          "doc_id": "2c702b4f1282e2281e55e94273e89fc7e32ee80a",
+          "title": "آیا کاهش تولید نفت اوپک مؤثر خواهد بود؟",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9874
+        },
+        {
+          "rank": 4,
+          "doc_index": 297,
+          "doc_id": "055db5b93d093221f17723bdaba3f0979e18075d",
+          "title": "توافق برای تثبت تولید نفت بی معناست",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9843
+        },
+        {
+          "rank": 5,
+          "doc_index": 259,
+          "doc_id": "ede75f124fcbc1635e5dac84afd918f7e27728d8",
+          "title": "کمیته نظارت بر اجرای برنامه تثبیت تولید تشکیل می‌شود",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9838
+        }
+      ],
+      "ft_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9943
+        },
+        {
+          "rank": 2,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9942
+        },
+        {
+          "rank": 3,
+          "doc_index": 297,
+          "doc_id": "055db5b93d093221f17723bdaba3f0979e18075d",
+          "title": "توافق برای تثبت تولید نفت بی معناست",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9871
+        },
+        {
+          "rank": 4,
+          "doc_index": 236,
+          "doc_id": "2c702b4f1282e2281e55e94273e89fc7e32ee80a",
+          "title": "آیا کاهش تولید نفت اوپک مؤثر خواهد بود؟",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9865
+        },
+        {
+          "rank": 5,
+          "doc_index": 241,
+          "doc_id": "9bd9a00f080806541f1bb2e19332cd02e6970028",
+          "title": "تقلای دوباره ونزوئلا برای همگرایی تولیدکنندگان نفت",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9856
+        }
+      ],
+      "ft_skipgram_tfidf_weighted": [
+        {
+          "rank": 1,
+          "doc_index": 263,
+          "doc_id": "4034b77c761b63bf73fc2f48d11da033822417ad",
+          "title": "اوپک و متحدانش برای تمدید کاهش تولید به توافق رسیدند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.987
+        },
+        {
+          "rank": 2,
+          "doc_index": 231,
+          "doc_id": "3195781458b63c7fbc551d67488fa86f96c57c82",
+          "title": "اوپک در صورت تدوام افت قیمت نفت، نشست اضطراری برگزار می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9853
+        },
+        {
+          "rank": 3,
+          "doc_index": 259,
+          "doc_id": "ede75f124fcbc1635e5dac84afd918f7e27728d8",
+          "title": "کمیته نظارت بر اجرای برنامه تثبیت تولید تشکیل می‌شود",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9811
+        },
+        {
+          "rank": 4,
+          "doc_index": 297,
+          "doc_id": "055db5b93d093221f17723bdaba3f0979e18075d",
+          "title": "توافق برای تثبت تولید نفت بی معناست",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.9809
+        },
+        {
+          "rank": 5,
+          "doc_index": 223,
+          "doc_id": "1ba53aa3d9dad5bf4edf17d4c18f354b738faf44",
+          "title": "اختلاف سعودی با ایران دورنمای راهبرد دراز مدت اوپک را تیره می‌کند",
+          "category": "بین المللی",
+          "same_category": false,
+          "cosine_similarity": 0.979
+        }
+      ]
+    }
+  },
+  {
+    "query_index": 200,
+    "query_id": "1ad9384095f22aa63b5d3d359cf52cb984bda158",
+    "query_title": "تجدید مناقصه طرح عظیم نفتی ونزوئلا",
+    "query_category": "بین المللی",
+    "methods": {
+      "tfidf": [
+        {
+          "rank": 1,
+          "doc_index": 239,
+          "doc_id": "067feb6428052a26d858bb1c6e9c7d992302d400",
+          "title": "چین و شرکت بی پی یادداشت تفاهم نفتی امضا می‌کنند",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.2321
+        },
+        {
+          "rank": 2,
+          "doc_index": 241,
+          "doc_id": "9bd9a00f080806541f1bb2e19332cd02e6970028",
+          "title": "تقلای دوباره ونزوئلا برای همگرایی تولیدکنندگان نفت",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.2155
+        },
+        {
+          "rank": 3,
+          "doc_index": 207,
+          "doc_id": "ef95560dbbeff78f49849f5f4395002978ea3194",
+          "title": "واگذاری سهام پایانه‌های نفتی بی پی به دلیل افت قیمت نفت",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.2145
+        },
+        {
+          "rank": 4,
+          "doc_index": 109,
+          "doc_id": "831067f83a5f560ee923a8da5329ecf5664300f7",
+          "title": "تاخیر در اجرای قراردادهای جدید به‌ویژه در مخازن مشترک جایز نیست",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.1861
+        },
+        {
+          "rank": 5,
+          "doc_index": 135,
+          "doc_id": "ced474a63c26496a8a7c523c099a9567b77a4f4c",
+          "title": "بهترین بخش‌ برای سرمایه گذاری بخش نفت و گاز است",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.175
+        }
+      ],
+      "w2v_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 273,
+          "doc_id": "88986641ce4b0c5e8658f3f51ddebc18170dcb3c",
+          "title": "روسیه در تقلای تبادل دارایی با شل و او ام وی",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9494
+        },
+        {
+          "rank": 2,
+          "doc_index": 207,
+          "doc_id": "ef95560dbbeff78f49849f5f4395002978ea3194",
+          "title": "واگذاری سهام پایانه‌های نفتی بی پی به دلیل افت قیمت نفت",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9477
+        },
+        {
+          "rank": 3,
+          "doc_index": 272,
+          "doc_id": "b04bdf1ec427c771b8899db4c2a0f97620c6b5cf",
+          "title": "بازگشت شلمبرژه به ایران تکذیب شد",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9429
+        },
+        {
+          "rank": 4,
+          "doc_index": 170,
+          "doc_id": "e4745ca95d8571720ae3309b442bc9b59e1a9dfa",
+          "title": "تعطیلی تاسیسات نفتی نیجریه به روز پنجم کشید",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9355
+        },
+        {
+          "rank": 5,
+          "doc_index": 251,
+          "doc_id": "b67a97d6b167770ae71237986425d7b5dfabe8a0",
+          "title": "تاخیر در عرضه سهام شرکت آرامکوی عربستان",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9352
+        }
+      ],
+      "ft_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 251,
+          "doc_id": "b67a97d6b167770ae71237986425d7b5dfabe8a0",
+          "title": "تاخیر در عرضه سهام شرکت آرامکوی عربستان",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9618
+        },
+        {
+          "rank": 2,
+          "doc_index": 272,
+          "doc_id": "b04bdf1ec427c771b8899db4c2a0f97620c6b5cf",
+          "title": "بازگشت شلمبرژه به ایران تکذیب شد",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9612
+        },
+        {
+          "rank": 3,
+          "doc_index": 273,
+          "doc_id": "88986641ce4b0c5e8658f3f51ddebc18170dcb3c",
+          "title": "روسیه در تقلای تبادل دارایی با شل و او ام وی",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.961
+        },
+        {
+          "rank": 4,
+          "doc_index": 207,
+          "doc_id": "ef95560dbbeff78f49849f5f4395002978ea3194",
+          "title": "واگذاری سهام پایانه‌های نفتی بی پی به دلیل افت قیمت نفت",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9607
+        },
+        {
+          "rank": 5,
+          "doc_index": 170,
+          "doc_id": "e4745ca95d8571720ae3309b442bc9b59e1a9dfa",
+          "title": "تعطیلی تاسیسات نفتی نیجریه به روز پنجم کشید",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9578
+        }
+      ],
+      "w2v_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 260,
+          "doc_id": "7f5a9ab2b7ef1438ad35c98aaa9573a0396a58cb",
+          "title": "قیمت نفت در بازه کنونی باقی خواهد ماند",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9869
+        },
+        {
+          "rank": 2,
+          "doc_index": 170,
+          "doc_id": "e4745ca95d8571720ae3309b442bc9b59e1a9dfa",
+          "title": "تعطیلی تاسیسات نفتی نیجریه به روز پنجم کشید",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9767
+        },
+        {
+          "rank": 3,
+          "doc_index": 251,
+          "doc_id": "b67a97d6b167770ae71237986425d7b5dfabe8a0",
+          "title": "تاخیر در عرضه سهام شرکت آرامکوی عربستان",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9715
+        },
+        {
+          "rank": 4,
+          "doc_index": 273,
+          "doc_id": "88986641ce4b0c5e8658f3f51ddebc18170dcb3c",
+          "title": "روسیه در تقلای تبادل دارایی با شل و او ام وی",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9695
+        },
+        {
+          "rank": 5,
+          "doc_index": 133,
+          "doc_id": "d26ecadbaf1cb1f836fd17ecc07a69f4b4e26abb",
+          "title": "شرکت ایتالیایی از سرگیری خرید نفت از ایران را بررسی می‌کند",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9669
+        }
+      ],
+      "ft_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 260,
+          "doc_id": "7f5a9ab2b7ef1438ad35c98aaa9573a0396a58cb",
+          "title": "قیمت نفت در بازه کنونی باقی خواهد ماند",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9864
+        },
+        {
+          "rank": 2,
+          "doc_index": 251,
+          "doc_id": "b67a97d6b167770ae71237986425d7b5dfabe8a0",
+          "title": "تاخیر در عرضه سهام شرکت آرامکوی عربستان",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9791
+        },
+        {
+          "rank": 3,
+          "doc_index": 104,
+          "doc_id": "74cf7bfad25fcfcc500d091ed01ea247a29f1a37",
+          "title": "بخش نفت موفقیت‌های خوبی در حوزه اقتصاد مقاومتی کسب کرده است",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9758
+        },
+        {
+          "rank": 4,
+          "doc_index": 170,
+          "doc_id": "e4745ca95d8571720ae3309b442bc9b59e1a9dfa",
+          "title": "تعطیلی تاسیسات نفتی نیجریه به روز پنجم کشید",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.9746
+        },
+        {
+          "rank": 5,
+          "doc_index": 221,
+          "doc_id": "7b8178323d8e7f7aa6a46a6a6fb3aa17120e8274",
+          "title": "روسیه چاه‌های نیمه‌تمام خود را تکمیل می‌کند",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9743
+        }
+      ],
+      "ft_skipgram_tfidf_weighted": [
+        {
+          "rank": 1,
+          "doc_index": 272,
+          "doc_id": "b04bdf1ec427c771b8899db4c2a0f97620c6b5cf",
+          "title": "بازگشت شلمبرژه به ایران تکذیب شد",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9587
+        },
+        {
+          "rank": 2,
+          "doc_index": 251,
+          "doc_id": "b67a97d6b167770ae71237986425d7b5dfabe8a0",
+          "title": "تاخیر در عرضه سهام شرکت آرامکوی عربستان",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9579
+        },
+        {
+          "rank": 3,
+          "doc_index": 273,
+          "doc_id": "88986641ce4b0c5e8658f3f51ddebc18170dcb3c",
+          "title": "روسیه در تقلای تبادل دارایی با شل و او ام وی",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9564
+        },
+        {
+          "rank": 4,
+          "doc_index": 170,
+          "doc_id": "e4745ca95d8571720ae3309b442bc9b59e1a9dfa",
+          "title": "تعطیلی تاسیسات نفتی نیجریه به روز پنجم کشید",
+          "category": "نفت",
+          "same_category": false,
+          "cosine_similarity": 0.955
+        },
+        {
+          "rank": 5,
+          "doc_index": 207,
+          "doc_id": "ef95560dbbeff78f49849f5f4395002978ea3194",
+          "title": "واگذاری سهام پایانه‌های نفتی بی پی به دلیل افت قیمت نفت",
+          "category": "بین المللی",
+          "same_category": true,
+          "cosine_similarity": 0.9544
+        }
+      ]
+    }
+  },
+  {
+    "query_index": 300,
+    "query_id": "775493a8f7c3de12e8952adf4f3afc16326e98f4",
+    "query_title": "تخلیه ۱٫۵ میلیون لیتر فرآورده نفتی از خط لوله انزلی - رشت برای آزاد سازی پیگ",
+    "query_category": "پالایش و پخش",
+    "methods": {
+      "tfidf": [
+        {
+          "rank": 1,
+          "doc_index": 385,
+          "doc_id": "195f5f9a934ca93f40e730bacd8b562794813c98",
+          "title": "جمع آوری بخشی از خط لوله قدیمی ری رشت",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.4076
+        },
+        {
+          "rank": 2,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.347
+        },
+        {
+          "rank": 3,
+          "doc_index": 343,
+          "doc_id": "f2e0d2459dfc6a940fc8ba36cca1a1f6b1c0a0d6",
+          "title": "حجم خطوط انتقال فرآورده‌های نفتی به مرز ۱۶ هزار کیلومتر می‌رسد",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.2973
+        },
+        {
+          "rank": 4,
+          "doc_index": 304,
+          "doc_id": "7543e688470de540829d2c267df865acbc99b875",
+          "title": "آزاد سازی حریم دو خط لوله انتقال فرآورده نفتی در منطقه شمال غرب",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.2742
+        },
+        {
+          "rank": 5,
+          "doc_index": 374,
+          "doc_id": "94a9d3fef89b54ab75b2af3fd1401f17b48b266e",
+          "title": "خطوط لوله اهواز -ری و آبادان - ری ایمن سازی شدند",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.253
+        }
+      ],
+      "w2v_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9728
+        },
+        {
+          "rank": 2,
+          "doc_index": 385,
+          "doc_id": "195f5f9a934ca93f40e730bacd8b562794813c98",
+          "title": "جمع آوری بخشی از خط لوله قدیمی ری رشت",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9682
+        },
+        {
+          "rank": 3,
+          "doc_index": 376,
+          "doc_id": "31f06bc647aa80ce4ca7a0b4e92d87ffd65b8e38",
+          "title": "ترمیم آب‌بردگی‌ حریم خطوط انتقال نفت منطقه شمال‌شرق",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9517
+        },
+        {
+          "rank": 4,
+          "doc_index": 374,
+          "doc_id": "94a9d3fef89b54ab75b2af3fd1401f17b48b266e",
+          "title": "خطوط لوله اهواز -ری و آبادان - ری ایمن سازی شدند",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9498
+        },
+        {
+          "rank": 5,
+          "doc_index": 313,
+          "doc_id": "8f06b260f84b9f5a2e4acad0ad26a77aa701fc19",
+          "title": "ایمن‌سازی خط لوله انتقال نفت شاهرود  علی آباد",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9473
+        }
+      ],
+      "ft_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9821
+        },
+        {
+          "rank": 2,
+          "doc_index": 385,
+          "doc_id": "195f5f9a934ca93f40e730bacd8b562794813c98",
+          "title": "جمع آوری بخشی از خط لوله قدیمی ری رشت",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9752
+        },
+        {
+          "rank": 3,
+          "doc_index": 376,
+          "doc_id": "31f06bc647aa80ce4ca7a0b4e92d87ffd65b8e38",
+          "title": "ترمیم آب‌بردگی‌ حریم خطوط انتقال نفت منطقه شمال‌شرق",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9703
+        },
+        {
+          "rank": 4,
+          "doc_index": 374,
+          "doc_id": "94a9d3fef89b54ab75b2af3fd1401f17b48b266e",
+          "title": "خطوط لوله اهواز -ری و آبادان - ری ایمن سازی شدند",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9661
+        },
+        {
+          "rank": 5,
+          "doc_index": 308,
+          "doc_id": "afc89beb96b6ec629e11c674259e985865db1339",
+          "title": "خطوط لوله انتقال فرآورده به شمالغرب کشور تکمیل می‌شود",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.962
+        }
+      ],
+      "w2v_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9913
+        },
+        {
+          "rank": 2,
+          "doc_index": 308,
+          "doc_id": "afc89beb96b6ec629e11c674259e985865db1339",
+          "title": "خطوط لوله انتقال فرآورده به شمالغرب کشور تکمیل می‌شود",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9832
+        },
+        {
+          "rank": 3,
+          "doc_index": 376,
+          "doc_id": "31f06bc647aa80ce4ca7a0b4e92d87ffd65b8e38",
+          "title": "ترمیم آب‌بردگی‌ حریم خطوط انتقال نفت منطقه شمال‌شرق",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9786
+        },
+        {
+          "rank": 4,
+          "doc_index": 313,
+          "doc_id": "8f06b260f84b9f5a2e4acad0ad26a77aa701fc19",
+          "title": "ایمن‌سازی خط لوله انتقال نفت شاهرود  علی آباد",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9782
+        },
+        {
+          "rank": 5,
+          "doc_index": 304,
+          "doc_id": "7543e688470de540829d2c267df865acbc99b875",
+          "title": "آزاد سازی حریم دو خط لوله انتقال فرآورده نفتی در منطقه شمال غرب",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9766
+        }
+      ],
+      "ft_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 308,
+          "doc_id": "afc89beb96b6ec629e11c674259e985865db1339",
+          "title": "خطوط لوله انتقال فرآورده به شمالغرب کشور تکمیل می‌شود",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9909
+        },
+        {
+          "rank": 2,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.98
+        },
+        {
+          "rank": 3,
+          "doc_index": 313,
+          "doc_id": "8f06b260f84b9f5a2e4acad0ad26a77aa701fc19",
+          "title": "ایمن‌سازی خط لوله انتقال نفت شاهرود  علی آباد",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9798
+        },
+        {
+          "rank": 4,
+          "doc_index": 304,
+          "doc_id": "7543e688470de540829d2c267df865acbc99b875",
+          "title": "آزاد سازی حریم دو خط لوله انتقال فرآورده نفتی در منطقه شمال غرب",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9747
+        },
+        {
+          "rank": 5,
+          "doc_index": 376,
+          "doc_id": "31f06bc647aa80ce4ca7a0b4e92d87ffd65b8e38",
+          "title": "ترمیم آب‌بردگی‌ حریم خطوط انتقال نفت منطقه شمال‌شرق",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9739
+        }
+      ],
+      "ft_skipgram_tfidf_weighted": [
+        {
+          "rank": 1,
+          "doc_index": 388,
+          "doc_id": "29b9119c6f7df4ea362559c4ac4c173f371e9efc",
+          "title": "تزریق مواد ضدخوردگی در خط لوله ۲۰ اینچ منطقه خوزستان",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9803
+        },
+        {
+          "rank": 2,
+          "doc_index": 385,
+          "doc_id": "195f5f9a934ca93f40e730bacd8b562794813c98",
+          "title": "جمع آوری بخشی از خط لوله قدیمی ری رشت",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9782
+        },
+        {
+          "rank": 3,
+          "doc_index": 376,
+          "doc_id": "31f06bc647aa80ce4ca7a0b4e92d87ffd65b8e38",
+          "title": "ترمیم آب‌بردگی‌ حریم خطوط انتقال نفت منطقه شمال‌شرق",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9658
+        },
+        {
+          "rank": 4,
+          "doc_index": 374,
+          "doc_id": "94a9d3fef89b54ab75b2af3fd1401f17b48b266e",
+          "title": "خطوط لوله اهواز -ری و آبادان - ری ایمن سازی شدند",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9637
+        },
+        {
+          "rank": 5,
+          "doc_index": 308,
+          "doc_id": "afc89beb96b6ec629e11c674259e985865db1339",
+          "title": "خطوط لوله انتقال فرآورده به شمالغرب کشور تکمیل می‌شود",
+          "category": "پالایش و پخش",
+          "same_category": true,
+          "cosine_similarity": 0.9605
+        }
+      ]
+    }
+  },
+  {
+    "query_index": 400,
+    "query_id": "9b17ccb94f3da7cad67c6c141015064e25921114",
+    "query_title": "گرمخانه فردیس راه‌اندازی شد",
+    "query_category": "شهرهای ایران",
+    "methods": {
+      "tfidf": [
+        {
+          "rank": 1,
+          "doc_index": 470,
+          "doc_id": "a272318def634bb162c4a4395c7cf88f9e98e252",
+          "title": "ایجاد ایستگاه غربالگری در مبادی ورودی فردیس",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.2821
+        },
+        {
+          "rank": 2,
+          "doc_index": 449,
+          "doc_id": "3f3309b3d3350dbe0fd4861cdd12be82ce146dc1",
+          "title": "احداث نخستین پاتوق فرهنگی ورزشی بانوان سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.2434
+        },
+        {
+          "rank": 3,
+          "doc_index": 491,
+          "doc_id": "2a058702cd7523f23604e85a80976c36d3844765",
+          "title": "۴ مورد تخلیه سیلاب در فردیس",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.1979
+        },
+        {
+          "rank": 4,
+          "doc_index": 460,
+          "doc_id": "8eaa4c0df3b2bc3e878f9f1bfca06b6e7f5ac10b",
+          "title": "بانوان کاشانی صاحب فرهنگ‌سرا شدند",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.1924
+        },
+        {
+          "rank": 5,
+          "doc_index": 459,
+          "doc_id": "11ef1792ea47b046dd13a86e0f542f5e3e67cab0",
+          "title": "توسعه امکانات تفریحی بانوان در گرگان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.1329
+        }
+      ],
+      "w2v_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 449,
+          "doc_id": "3f3309b3d3350dbe0fd4861cdd12be82ce146dc1",
+          "title": "احداث نخستین پاتوق فرهنگی ورزشی بانوان سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9145
+        },
+        {
+          "rank": 2,
+          "doc_index": 460,
+          "doc_id": "8eaa4c0df3b2bc3e878f9f1bfca06b6e7f5ac10b",
+          "title": "بانوان کاشانی صاحب فرهنگ‌سرا شدند",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9107
+        },
+        {
+          "rank": 3,
+          "doc_index": 470,
+          "doc_id": "a272318def634bb162c4a4395c7cf88f9e98e252",
+          "title": "ایجاد ایستگاه غربالگری در مبادی ورودی فردیس",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9086
+        },
+        {
+          "rank": 4,
+          "doc_index": 405,
+          "doc_id": "a6d4b64987aee583b584589545efcd8cfe045555",
+          "title": "جمع‌آوری کانکس و چادرهای سرپل‌ذهاب",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9058
+        },
+        {
+          "rank": 5,
+          "doc_index": 403,
+          "doc_id": "d22e89aad1bec4e5abedcf3044909b668ea95379",
+          "title": "شهرداری بهاری NGOها نیاز دارد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9044
+        }
+      ],
+      "ft_skipgram_mean": [
+        {
+          "rank": 1,
+          "doc_index": 403,
+          "doc_id": "d22e89aad1bec4e5abedcf3044909b668ea95379",
+          "title": "شهرداری بهاری NGOها نیاز دارد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9423
+        },
+        {
+          "rank": 2,
+          "doc_index": 449,
+          "doc_id": "3f3309b3d3350dbe0fd4861cdd12be82ce146dc1",
+          "title": "احداث نخستین پاتوق فرهنگی ورزشی بانوان سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9421
+        },
+        {
+          "rank": 3,
+          "doc_index": 491,
+          "doc_id": "2a058702cd7523f23604e85a80976c36d3844765",
+          "title": "۴ مورد تخلیه سیلاب در فردیس",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9391
+        },
+        {
+          "rank": 4,
+          "doc_index": 460,
+          "doc_id": "8eaa4c0df3b2bc3e878f9f1bfca06b6e7f5ac10b",
+          "title": "بانوان کاشانی صاحب فرهنگ‌سرا شدند",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9388
+        },
+        {
+          "rank": 5,
+          "doc_index": 461,
+          "doc_id": "6b240ad27a40d9fcd331deb95e19dc9e281ff5ba",
+          "title": "سرنوشت اموات کرونایی در سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9367
+        }
+      ],
+      "w2v_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 489,
+          "doc_id": "56e3132eb75d72edec89f2a5a8ad187d4a30cb46",
+          "title": "۵ دستگاه آمبولانس به بخش اورژانس منطقه بزرگ فریدن اضافه می‌شود",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9712
+        },
+        {
+          "rank": 2,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9622
+        },
+        {
+          "rank": 3,
+          "doc_index": 90,
+          "doc_id": "9c27f4f560e54f897a4d60707befd14b600625bd",
+          "title": "متخلفان اتفاق شاهین‌شهر به مراجع قانونی معرفی می‌شوند",
+          "category": "جامعه",
+          "same_category": false,
+          "cosine_similarity": 0.9621
+        },
+        {
+          "rank": 4,
+          "doc_index": 467,
+          "doc_id": "d2609375fa642e921f3e592022c4e6e7d5704e10",
+          "title": "توقیف ۶۰۰ زباله‌گرد در بجنورد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9583
+        },
+        {
+          "rank": 5,
+          "doc_index": 479,
+          "doc_id": "a8d0822e1c51d9ca05dc9c293aea4d9755c8f82f",
+          "title": "تکریم ارباب رجوع اساس کار ادارات قرار گیرد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.958
+        }
+      ],
+      "ft_cbow_mean": [
+        {
+          "rank": 1,
+          "doc_index": 489,
+          "doc_id": "56e3132eb75d72edec89f2a5a8ad187d4a30cb46",
+          "title": "۵ دستگاه آمبولانس به بخش اورژانس منطقه بزرگ فریدن اضافه می‌شود",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9882
+        },
+        {
+          "rank": 2,
+          "doc_index": 479,
+          "doc_id": "a8d0822e1c51d9ca05dc9c293aea4d9755c8f82f",
+          "title": "تکریم ارباب رجوع اساس کار ادارات قرار گیرد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9759
+        },
+        {
+          "rank": 3,
+          "doc_index": 72,
+          "doc_id": "adcb9170294e4c26f9a40bd830d70b19b38d57cd",
+          "title": "امدادرسانی ۷۶ تیم عملیاتی هلال‌احمر در سیل و آبگرفتگی ۶ استان",
+          "category": "جامعه",
+          "same_category": false,
+          "cosine_similarity": 0.9745
+        },
+        {
+          "rank": 4,
+          "doc_index": 467,
+          "doc_id": "d2609375fa642e921f3e592022c4e6e7d5704e10",
+          "title": "توقیف ۶۰۰ زباله‌گرد در بجنورد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9696
+        },
+        {
+          "rank": 5,
+          "doc_index": 437,
+          "doc_id": "cb3c9b48b38c88a67c6905a3d694f1b68769a610",
+          "title": "چرخ گوشت انگشتان کودک چهارساله کاشانی را بلعید",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9672
+        }
+      ],
+      "ft_skipgram_tfidf_weighted": [
+        {
+          "rank": 1,
+          "doc_index": 449,
+          "doc_id": "3f3309b3d3350dbe0fd4861cdd12be82ce146dc1",
+          "title": "احداث نخستین پاتوق فرهنگی ورزشی بانوان سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9422
+        },
+        {
+          "rank": 2,
+          "doc_index": 403,
+          "doc_id": "d22e89aad1bec4e5abedcf3044909b668ea95379",
+          "title": "شهرداری بهاری NGOها نیاز دارد",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9384
+        },
+        {
+          "rank": 3,
+          "doc_index": 491,
+          "doc_id": "2a058702cd7523f23604e85a80976c36d3844765",
+          "title": "۴ مورد تخلیه سیلاب در فردیس",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.936
+        },
+        {
+          "rank": 4,
+          "doc_index": 460,
+          "doc_id": "8eaa4c0df3b2bc3e878f9f1bfca06b6e7f5ac10b",
+          "title": "بانوان کاشانی صاحب فرهنگ‌سرا شدند",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9351
+        },
+        {
+          "rank": 5,
+          "doc_index": 461,
+          "doc_id": "6b240ad27a40d9fcd331deb95e19dc9e281ff5ba",
+          "title": "سرنوشت اموات کرونایی در سمنان",
+          "category": "شهرهای ایران",
+          "same_category": true,
+          "cosine_similarity": 0.9329
+        }
+      ]
+    }
+  }
+]

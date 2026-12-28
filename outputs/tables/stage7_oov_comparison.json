@@ -1,0 +1,408 @@
+[
+  {
+    "oov_word": "پالایشگاه‌ها",
+    "type": "جمعِ اسم مشتق (حوزه پالایش و پخش)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.1971,
+    "fasttext_top_neighbors": [
+      {
+        "word": "پالایشگاهی",
+        "cosine_similarity": 0.9901
+      },
+      {
+        "word": "پالایشگاه",
+        "cosine_similarity": 0.9878
+      },
+      {
+        "word": "پالایشی",
+        "cosine_similarity": 0.9474
+      },
+      {
+        "word": "پالایشگران",
+        "cosine_similarity": 0.9214
+      },
+      {
+        "word": "پالایش",
+        "cosine_similarity": 0.8751
+      }
+    ]
+  },
+  {
+    "oov_word": "پالایشگری",
+    "type": "پسوند اشتقاقی جدید (حوزه پالایش)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.5425,
+    "fasttext_top_neighbors": [
+      {
+        "word": "پالایشی",
+        "cosine_similarity": 0.9653
+      },
+      {
+        "word": "پالایشگاهی",
+        "cosine_similarity": 0.9632
+      },
+      {
+        "word": "پالایشگاه",
+        "cosine_similarity": 0.9468
+      },
+      {
+        "word": "پالایشگران",
+        "cosine_similarity": 0.9371
+      },
+      {
+        "word": "پالایش",
+        "cosine_similarity": 0.9046
+      }
+    ]
+  },
+  {
+    "oov_word": "نفتکش‌ها",
+    "type": "جمعِ اسم مرکب (حوزه نفت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 2.0142,
+    "fasttext_top_neighbors": [
+      {
+        "word": "نفتکش",
+        "cosine_similarity": 0.9368
+      },
+      {
+        "word": "نفتا",
+        "cosine_similarity": 0.9152
+      },
+      {
+        "word": "نفت‌خام",
+        "cosine_similarity": 0.8877
+      },
+      {
+        "word": "مخدر",
+        "cosine_similarity": 0.8559
+      },
+      {
+        "word": "نفت‌وگاز",
+        "cosine_similarity": 0.8538
+      }
+    ]
+  },
+  {
+    "oov_word": "نفت‌فروشی",
+    "type": "ترکیب جدید (حوزه نفت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 2.2046,
+    "fasttext_top_neighbors": [
+      {
+        "word": "نفتا",
+        "cosine_similarity": 0.9267
+      },
+      {
+        "word": "نفتای",
+        "cosine_similarity": 0.917
+      },
+      {
+        "word": "نفت‌خام",
+        "cosine_similarity": 0.9168
+      },
+      {
+        "word": "نفت‌کوره",
+        "cosine_similarity": 0.912
+      },
+      {
+        "word": "نفتخیز",
+        "cosine_similarity": 0.9102
+      }
+    ]
+  },
+  {
+    "oov_word": "بیمارستان‌ها",
+    "type": "جمعِ اسم مکان (حوزه جامعه/سلامت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.2613,
+    "fasttext_top_neighbors": [
+      {
+        "word": "بیمارستان",
+        "cosine_similarity": 0.9824
+      },
+      {
+        "word": "بیمارستانی",
+        "cosine_similarity": 0.9815
+      },
+      {
+        "word": "بیمار",
+        "cosine_similarity": 0.908
+      },
+      {
+        "word": "بیماران",
+        "cosine_similarity": 0.8897
+      },
+      {
+        "word": "بستری",
+        "cosine_similarity": 0.8857
+      }
+    ]
+  },
+  {
+    "oov_word": "بیمارستان‌سازی",
+    "type": "ترکیب جدید (حوزه سلامت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.5069,
+    "fasttext_top_neighbors": [
+      {
+        "word": "بیمارستانی",
+        "cosine_similarity": 0.9219
+      },
+      {
+        "word": "بیمارستان",
+        "cosine_similarity": 0.9203
+      },
+      {
+        "word": "بیماریابی",
+        "cosine_similarity": 0.8655
+      },
+      {
+        "word": "بیمار",
+        "cosine_similarity": 0.8608
+      },
+      {
+        "word": "بستری",
+        "cosine_similarity": 0.8523
+      }
+    ]
+  },
+  {
+    "oov_word": "درمانگاهی",
+    "type": "صفت نسبی جدید (حوزه سلامت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 2.6595,
+    "fasttext_top_neighbors": [
+      {
+        "word": "درمانگاه",
+        "cosine_similarity": 0.9507
+      },
+      {
+        "word": "درمان",
+        "cosine_similarity": 0.8644
+      },
+      {
+        "word": "درمانی",
+        "cosine_similarity": 0.8542
+      },
+      {
+        "word": "مراقبتی",
+        "cosine_similarity": 0.8382
+      },
+      {
+        "word": "قرنطینه",
+        "cosine_similarity": 0.8322
+      }
+    ]
+  },
+  {
+    "oov_word": "شهرداری‌ها",
+    "type": "جمعِ اسم سازمان (حوزه شهرهای ایران)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 2.9618,
+    "fasttext_top_neighbors": [
+      {
+        "word": "شهرداری",
+        "cosine_similarity": 0.9845
+      },
+      {
+        "word": "شهردار",
+        "cosine_similarity": 0.951
+      },
+      {
+        "word": "شهرداران",
+        "cosine_similarity": 0.9249
+      },
+      {
+        "word": "برخورداری",
+        "cosine_similarity": 0.8203
+      },
+      {
+        "word": "شهرکرد",
+        "cosine_similarity": 0.7622
+      }
+    ]
+  },
+  {
+    "oov_word": "شهروندمداری",
+    "type": "ترکیب جدید (حوزه شهری)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 2.8547,
+    "fasttext_top_neighbors": [
+      {
+        "word": "شهروند",
+        "cosine_similarity": 0.9087
+      },
+      {
+        "word": "شهروندی",
+        "cosine_similarity": 0.8959
+      },
+      {
+        "word": "شهروندانی",
+        "cosine_similarity": 0.8748
+      },
+      {
+        "word": "پیاده‌مداری",
+        "cosine_similarity": 0.874
+      },
+      {
+        "word": "شهروندان",
+        "cosine_similarity": 0.854
+      }
+    ]
+  },
+  {
+    "oov_word": "صادرات‌محور",
+    "type": "ترکیب جدید (حوزه اقتصاد/تجارت)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 1.8915,
+    "fasttext_top_neighbors": [
+      {
+        "word": "صادرات",
+        "cosine_similarity": 0.9481
+      },
+      {
+        "word": "صادراتی",
+        "cosine_similarity": 0.9343
+      },
+      {
+        "word": "صادره",
+        "cosine_similarity": 0.8501
+      },
+      {
+        "word": "بصره",
+        "cosine_similarity": 0.8195
+      },
+      {
+        "word": "صادر",
+        "cosine_similarity": 0.8052
+      }
+    ]
+  },
+  {
+    "oov_word": "تولیدکنندگی",
+    "type": "اسم مصدر جدید (حوزه صنعت/تولید)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.3457,
+    "fasttext_top_neighbors": [
+      {
+        "word": "تولیدکننده",
+        "cosine_similarity": 0.944
+      },
+      {
+        "word": "تولیدکنندگان",
+        "cosine_similarity": 0.9422
+      },
+      {
+        "word": "تولیدکنندگانی",
+        "cosine_similarity": 0.9372
+      },
+      {
+        "word": "توازن",
+        "cosine_similarity": 0.836
+      },
+      {
+        "word": "تولیدات",
+        "cosine_similarity": 0.8258
+      }
+    ]
+  },
+  {
+    "oov_word": "گازرسانی‌ها",
+    "type": "جمعِ ترکیب جدید (حوزه انرژی)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 1.5349,
+    "fasttext_top_neighbors": [
+      {
+        "word": "گازرسانی",
+        "cosine_similarity": 0.9524
+      },
+      {
+        "word": "عباسی",
+        "cosine_similarity": 0.8175
+      },
+      {
+        "word": "به‌روزرسانی",
+        "cosine_similarity": 0.8123
+      },
+      {
+        "word": "توفیقی",
+        "cosine_similarity": 0.8077
+      },
+      {
+        "word": "بازرسان",
+        "cosine_similarity": 0.8068
+      }
+    ]
+  },
+  {
+    "oov_word": "پالایشگا",
+    "type": "غلط املایی خفیف (حذف یک حرف از پالایشگاه)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 4.1855,
+    "fasttext_top_neighbors": [
+      {
+        "word": "پالایشگاهی",
+        "cosine_similarity": 0.9777
+      },
+      {
+        "word": "پالایشگاه",
+        "cosine_similarity": 0.9763
+      },
+      {
+        "word": "پالایشی",
+        "cosine_similarity": 0.9491
+      },
+      {
+        "word": "پالایشگران",
+        "cosine_similarity": 0.9146
+      },
+      {
+        "word": "پالایش",
+        "cosine_similarity": 0.8897
+      }
+    ]
+  },
+  {
+    "oov_word": "بیمارستن",
+    "type": "غلط املایی خفیف (حذف یک حرف از بیمارستان)",
+    "in_training_vocab": false,
+    "word2vec_result": "KeyError (OOV - فاقد بردار)",
+    "fasttext_vector_norm": 3.9893,
+    "fasttext_top_neighbors": [
+      {
+        "word": "بیمار",
+        "cosine_similarity": 0.9567
+      },
+      {
+        "word": "بیمارستانی",
+        "cosine_similarity": 0.9499
+      },
+      {
+        "word": "بیمارانی",
+        "cosine_similarity": 0.9226
+      },
+      {
+        "word": "بیمارستان",
+        "cosine_similarity": 0.9215
+      },
+      {
+        "word": "بیماران",
+        "cosine_similarity": 0.9186
+      }
+    ]
+  }
+]

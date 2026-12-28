@@ -1,0 +1,213 @@
+{
+  "vector_size": [
+    {
+      "value": 50,
+      "word2vec_sg": {
+        "semantic_separation": 0.3887,
+        "mean_related_sim": 0.634,
+        "mean_unrelated_sim": 0.2452,
+        "morph_cohesion": 0.5289,
+        "doc_precision_at_5": 0.7524
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5023,
+        "mean_related_sim": 0.8084,
+        "mean_unrelated_sim": 0.3061,
+        "morph_cohesion": 0.7623,
+        "doc_precision_at_5": 0.7424
+      }
+    },
+    {
+      "value": 100,
+      "word2vec_sg": {
+        "semantic_separation": 0.425,
+        "mean_related_sim": 0.5951,
+        "mean_unrelated_sim": 0.1701,
+        "morph_cohesion": 0.4894,
+        "doc_precision_at_5": 0.7668
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5028,
+        "mean_related_sim": 0.7881,
+        "mean_unrelated_sim": 0.2853,
+        "morph_cohesion": 0.7504,
+        "doc_precision_at_5": 0.7448
+      }
+    },
+    {
+      "value": 200,
+      "word2vec_sg": {
+        "semantic_separation": 0.4122,
+        "mean_related_sim": 0.5892,
+        "mean_unrelated_sim": 0.177,
+        "morph_cohesion": 0.4818,
+        "doc_precision_at_5": 0.7644
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5208,
+        "mean_related_sim": 0.79,
+        "mean_unrelated_sim": 0.2692,
+        "morph_cohesion": 0.7511,
+        "doc_precision_at_5": 0.7464
+      }
+    }
+  ],
+  "window": [
+    {
+      "value": 2,
+      "word2vec_sg": {
+        "semantic_separation": 0.4324,
+        "mean_related_sim": 0.6199,
+        "mean_unrelated_sim": 0.1875,
+        "morph_cohesion": 0.5632,
+        "doc_precision_at_5": 0.7532
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5309,
+        "mean_related_sim": 0.813,
+        "mean_unrelated_sim": 0.2821,
+        "morph_cohesion": 0.8132,
+        "doc_precision_at_5": 0.7204
+      }
+    },
+    {
+      "value": 5,
+      "word2vec_sg": {
+        "semantic_separation": 0.425,
+        "mean_related_sim": 0.5951,
+        "mean_unrelated_sim": 0.1701,
+        "morph_cohesion": 0.4894,
+        "doc_precision_at_5": 0.7668
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5028,
+        "mean_related_sim": 0.7881,
+        "mean_unrelated_sim": 0.2853,
+        "morph_cohesion": 0.7504,
+        "doc_precision_at_5": 0.7448
+      }
+    },
+    {
+      "value": 10,
+      "word2vec_sg": {
+        "semantic_separation": 0.4196,
+        "mean_related_sim": 0.5809,
+        "mean_unrelated_sim": 0.1613,
+        "morph_cohesion": 0.4375,
+        "doc_precision_at_5": 0.7636
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5295,
+        "mean_related_sim": 0.7681,
+        "mean_unrelated_sim": 0.2385,
+        "morph_cohesion": 0.6869,
+        "doc_precision_at_5": 0.7524
+      }
+    }
+  ],
+  "epochs": [
+    {
+      "value": 5,
+      "word2vec_sg": {
+        "semantic_separation": 0.46,
+        "mean_related_sim": 0.7967,
+        "mean_unrelated_sim": 0.3367,
+        "morph_cohesion": 0.819,
+        "doc_precision_at_5": 0.6556
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.2048,
+        "mean_related_sim": 0.9316,
+        "mean_unrelated_sim": 0.7269,
+        "morph_cohesion": 0.9373,
+        "doc_precision_at_5": 0.5684
+      }
+    },
+    {
+      "value": 10,
+      "word2vec_sg": {
+        "semantic_separation": 0.547,
+        "mean_related_sim": 0.7433,
+        "mean_unrelated_sim": 0.1962,
+        "morph_cohesion": 0.6802,
+        "doc_precision_at_5": 0.7368
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5899,
+        "mean_related_sim": 0.8609,
+        "mean_unrelated_sim": 0.271,
+        "morph_cohesion": 0.8611,
+        "doc_precision_at_5": 0.6852
+      }
+    },
+    {
+      "value": 20,
+      "word2vec_sg": {
+        "semantic_separation": 0.425,
+        "mean_related_sim": 0.5951,
+        "mean_unrelated_sim": 0.1701,
+        "morph_cohesion": 0.4894,
+        "doc_precision_at_5": 0.7668
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.5028,
+        "mean_related_sim": 0.7881,
+        "mean_unrelated_sim": 0.2853,
+        "morph_cohesion": 0.7504,
+        "doc_precision_at_5": 0.7448
+      }
+    },
+    {
+      "value": 40,
+      "word2vec_sg": {
+        "semantic_separation": 0.3337,
+        "mean_related_sim": 0.4933,
+        "mean_unrelated_sim": 0.1596,
+        "morph_cohesion": 0.3786,
+        "doc_precision_at_5": 0.7556
+      },
+      "fasttext_sg": {
+        "semantic_separation": 0.4484,
+        "mean_related_sim": 0.7281,
+        "mean_unrelated_sim": 0.2797,
+        "morph_cohesion": 0.6348,
+        "doc_precision_at_5": 0.7392
+      }
+    }
+  ],
+  "fasttext_subwords": [
+    {
+      "min_n": 2,
+      "max_n": 4,
+      "fasttext_sg": {
+        "semantic_separation": 0.5196,
+        "mean_related_sim": 0.7488,
+        "mean_unrelated_sim": 0.2292,
+        "morph_cohesion": 0.7567,
+        "doc_precision_at_5": 0.714
+      }
+    },
+    {
+      "min_n": 3,
+      "max_n": 6,
+      "fasttext_sg": {
+        "semantic_separation": 0.5028,
+        "mean_related_sim": 0.7881,
+        "mean_unrelated_sim": 0.2853,
+        "morph_cohesion": 0.7504,
+        "doc_precision_at_5": 0.7448
+      }
+    },
+    {
+      "min_n": 4,
+      "max_n": 7,
+      "fasttext_sg": {
+        "semantic_separation": 0.5288,
+        "mean_related_sim": 0.7709,
+        "mean_unrelated_sim": 0.2421,
+        "morph_cohesion": 0.6907,
+        "doc_precision_at_5": 0.746
+      }
+    }
+  ]
+}

@@ -9,3 +9,9 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+models/
+outputs/
+nlp_project/
+*.ipynb
+*.pdf
+NLP_500.csv
